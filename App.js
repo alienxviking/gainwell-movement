@@ -1,20 +1,97 @@
+import React from 'react';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { MovementProvider } from './src/context/MovementContext';
+import LoginPage from './src/pages/LoginPage';
+import RegisterPage from './src/pages/RegisterPage';
+import DashboardPage from './src/pages/DashboardPage';
+import ProfilePage from './src/pages/ProfilePage';
+import MovementFormPage from './src/pages/MovementFormPage';
+import { COLORS } from './src/constants/theme';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+
+const Stack = createStackNavigator();
+
+const Navigation = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: COLORS.primary,
+        },
+        headerTintColor: COLORS.white,
+        headerTitleStyle: {
+          fontWeight: 'bold',
+        },
+        cardStyle: { backgroundColor: COLORS.background },
+      }}
+    >
+      {!user ? (
+        <>
+          <Stack.Screen
+            name="Login"
+            component={LoginPage}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Register"
+            component={RegisterPage}
+            options={{ headerShown: false }}
+          />
+        </>
+      ) : (
+        <>
+          <Stack.Screen
+            name="Dashboard"
+            component={DashboardPage}
+            options={{ title: 'Gainwell Movement' }}
+          />
+          <Stack.Screen
+            name="Profile"
+            component={ProfilePage}
+            options={{ title: 'My Profile' }}
+          />
+          <Stack.Screen
+            name="NewMovement"
+            component={MovementFormPage}
+            options={{ title: 'New Movement' }}
+          />
+        </>
+      )}
+    </Stack.Navigator>
+  );
+};
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <AuthProvider>
+      <MovementProvider>
+        <StatusBar style="light" />
+        <NavigationContainer>
+          <Navigation />
+        </NavigationContainer>
+      </MovementProvider>
+    </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  loadingContainer: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.background,
   },
 });
