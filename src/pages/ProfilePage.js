@@ -32,7 +32,7 @@ const ProfilePage = ({ navigation }) => {
     const [editData, setEditData] = useState({
         name: user?.name || '',
         number: user?.number || '',
-        postingLoc: user?.postingLoc || ''
+        postingLoc: user?.posting_loc || user?.postingLoc || ''
     });
 
     if (!user) {
@@ -117,7 +117,7 @@ const ProfilePage = ({ navigation }) => {
                                     setEditData({
                                         name: user.name,
                                         number: user.number,
-                                        postingLoc: user.postingLoc
+                                        postingLoc: user.posting_loc || user.postingLoc
                                     });
                                 }}
                             >
@@ -144,7 +144,7 @@ const ProfilePage = ({ navigation }) => {
                         <ProfileItem icon={User} label="Full Name" value={user.name} field="name" />
                         <ProfileItem icon={Mail} label="Gainwell Email" value={user.email} />
                         <ProfileItem icon={Phone} label="Contact Number" value={user.number} field="number" />
-                        <ProfileItem icon={MapPin} label="Posting Location" value={user.postingLoc} field="postingLoc" />
+                        <ProfileItem icon={MapPin} label="Posting Location" value={user.posting_loc || user.postingLoc} field="postingLoc" />
                     </View>
 
                     <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>

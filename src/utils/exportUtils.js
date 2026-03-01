@@ -6,29 +6,39 @@ import { Alert } from 'react-native';
 /**
  * Exports movement data to an Excel file and triggers the native sharing dialog.
  * @param {Array} data - The movement records to export.
- * @param {Object} engineerProfile - The profile of the engineer (name, number, etc.).
+ * @param {Object} profilesMap - A map of engineer IDs to their profile details.
  */
-export const exportToExcel = async (data, engineerProfile) => {
+export const exportToExcel = async (data, profilesMap = {}) => {
     try {
         // 1. Prepare the data for Excel
-        // We want to combine profile details with movement details for each row
-        const formattedData = data.map(item => ({
-            'Engineer Name': item.engineerName || item.engineer || engineerProfile?.name || 'N/A',
-            'Contact Number': item.engineerContact || engineerProfile?.number || 'N/A',
-            'Posting Location': item.engineerLoc || engineerProfile?.postingLoc || 'N/A',
-            'Engineer Email': item.engineerEmail || engineerProfile?.email || 'N/A',
-            'Visit Date': item.date,
-            'Customer Name': item.customer,
-            'Person Met': item.person,
-            'Discussion Points': Array.isArray(item.discussionPoints)
-                ? item.discussionPoints.join('; ')
-                : item.discussionPoints || '',
-            'Action Plan': Array.isArray(item.actionPlan)
-                ? item.actionPlan.map(a => `${a.completed ? '[x]' : '[ ]'} ${a.task}`).join('; ')
-                : item.actionPlan,
-            'Admin Remarks': item.adminRemark || '',
-            'Status': item.status
-        }));
+        const formattedData = data.map(item => {
+            // Priority 1: Joined profile from Supabase
+            // Priority 2: Lookup from the profilesMap (for newly added records)
+            let profile = Array.isArray(item.profiles) ? item.profiles[0] : item.profiles;
+
+            if (!profile && item.engineer_id && profilesMap[item.engineer_id]) {
+                profile = profilesMap[item.engineer_id];
+            }
+
+            return {
+                'Engineer Name': item.engineer_name || 'N/A',
+                'Engineer Contact': profile?.number || 'N/A',
+                'Posting Location': profile?.posting_loc || 'N/A',
+                'Engineer Email': profile?.email || 'N/A',
+                'Visit Date': item.visit_date || 'N/A',
+                'Customer Name': item.customer_name || 'N/A',
+                'Person Met': item.person_met_name || 'N/A',
+                'Person Met Contact': item.person_met_phone || 'N/A',
+                'Discussion Points': Array.isArray(item.discussion_points)
+                    ? item.discussion_points.join('; ')
+                    : item.discussion_points || '',
+                'Action Plan': Array.isArray(item.action_plans)
+                    ? item.action_plans.map(a => `${a.completed ? '[x]' : '[ ]'} ${a.task}`).join('; ')
+                    : item.action_plans,
+                'Admin Remarks': item.admin_remark || '',
+                'Status': item.status
+            };
+        });
 
         // 2. Create the worksheet and workbook
         const ws = XLSX.utils.json_to_sheet(formattedData);

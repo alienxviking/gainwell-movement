@@ -37,32 +37,31 @@ const YEARS = ['2024', '2025', '2026'];
 
 const DashboardPage = ({ navigation }) => {
     const { user, isAdmin } = useAuth();
-    const [filterMonth, setFilterMonth] = useState('February');
-    const [filterYear, setFilterYear] = useState('2026');
+    const currentMonth = MONTHS[new Date().getMonth()];
+    const currentYear = new Date().getFullYear().toString();
+
+    const [filterMonth, setFilterMonth] = useState(currentMonth);
+    const [filterYear, setFilterYear] = useState(currentYear);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-    const { movements, updateMovement, deleteMovement } = useMovements();
+    const { movements, profiles, updateMovement, deleteMovement } = useMovements();
 
     // Helper to filter data (Robust version with Data Isolation)
     const getFilteredData = () => {
         return movements.filter(m => {
-            // 1. Role-based isolation
-            // Engineers only see their own records. Admins see everything.
-            if (!isAdmin && m.engineer !== user.name && m.engineerEmail !== user.email) {
-                return false;
-            }
+            // 1. Search filter
+            const matchesSearch = (m.customer_name || '').toLowerCase().includes(searchQuery.toLowerCase());
 
-            // 2. Search filter
-            const matchesSearch = m.customer.toLowerCase().includes(searchQuery.toLowerCase());
-
-            // 3. Month/Year filter
+            // 2. Month/Year filter
             const monthIdx = MONTHS.indexOf(filterMonth) + 1;
             const yearStr = filterYear;
 
-            const dateParts = m.date.split(/[\/\-\.]/);
-            const matchesMonth = dateParts.some(part => parseInt(part) === monthIdx);
-            const matchesYear = dateParts.some(part => part.includes(yearStr));
+            // Supabase date is YYYY-MM-DD
+            if (!m.visit_date) return false;
+            const dateParts = m.visit_date.split('-'); // [YYYY, MM, DD]
+            const matchesMonth = parseInt(dateParts[1]) === monthIdx;
+            const matchesYear = dateParts[0] === yearStr;
 
             return matchesSearch && matchesMonth && matchesYear;
         });
@@ -82,13 +81,13 @@ const DashboardPage = ({ navigation }) => {
 
     const openRemarkModal = (item) => {
         setSelectedMovement(item);
-        setRemarkText(item.adminRemark);
+        setRemarkText(item.admin_remark || '');
         setRemarkModalVisible(true);
     };
 
     const saveRemark = async () => {
         try {
-            const updated = { ...selectedMovement, adminRemark: remarkText };
+            const updated = { ...selectedMovement, admin_remark: remarkText };
             await updateMovement(updated);
             setSelectedMovement(updated); // Keep local state in sync
             setRemarkModalVisible(false);
@@ -102,7 +101,7 @@ const DashboardPage = ({ navigation }) => {
         if (!selectedMovement) return;
 
         try {
-            const updatedActionPlan = selectedMovement.actionPlan.map(item =>
+            const updatedActionPlan = selectedMovement.action_plans.map(item =>
                 item.id === itemId ? { ...item, completed: !item.completed } : item
             );
 
@@ -112,7 +111,7 @@ const DashboardPage = ({ navigation }) => {
 
             const updatedMovement = {
                 ...selectedMovement,
-                actionPlan: updatedActionPlan,
+                action_plans: updatedActionPlan,
                 status: newStatus
             };
 
@@ -151,14 +150,14 @@ const DashboardPage = ({ navigation }) => {
             <View style={styles.cardHeader}>
                 <View>
                     <View style={styles.cardHeader}>
-                        <Text style={styles.recordDate}>{item.date}</Text>
+                        <Text style={styles.recordDate}>{item.visit_date}</Text>
                         <View style={styles.badge}>
                             <Text style={styles.badgeText}>
-                                {(item.actionPlan || []).filter(a => a.completed).length}/{(item.actionPlan || []).length} Done
+                                {(item.action_plans || []).filter(a => a.completed).length}/{(item.action_plans || []).length} Done
                             </Text>
                         </View>
                     </View>
-                    <Text style={styles.customerName}>{item.customer}</Text>
+                    <Text style={styles.customerName}>{item.customer_name}</Text>
                 </View>
                 <View style={[styles.statusBadge, item.status === 'Completed' ? styles.statusCompleted : styles.statusPending]}>
                     <Text style={styles.statusText}>{item.status}</Text>
@@ -168,28 +167,28 @@ const DashboardPage = ({ navigation }) => {
             <View style={styles.cardContent}>
                 <View style={styles.infoRow}>
                     <UserIcon size={14} color={COLORS.textSecondary} />
-                    <Text style={styles.infoText}>{item.person}</Text>
+                    <Text style={styles.infoText}>{item.person_met_name}</Text>
                 </View>
                 <View style={styles.infoRow}>
                     <Clock size={14} color={COLORS.textSecondary} />
                     <Text style={styles.infoText}>
-                        Plan: {Array.isArray(item.actionPlan)
-                            ? (item.actionPlan[0]?.task || 'No tasks')
-                            : item.actionPlan}
+                        Plan: {Array.isArray(item.action_plans)
+                            ? (item.action_plans[0]?.task || 'No tasks')
+                            : item.action_plans}
                     </Text>
                 </View>
 
                 {isAdmin && (
                     <View style={styles.engineerSection}>
                         <UserIcon size={14} color={COLORS.primary} />
-                        <Text style={styles.engineerNameLabel}>Visited by: {item.engineerName || item.engineer}</Text>
+                        <Text style={styles.engineerNameLabel}>Visited by: {item.engineer_name}</Text>
                     </View>
                 )}
 
-                {item.adminRemark ? (
+                {item.admin_remark ? (
                     <View style={styles.remarkContainer}>
                         <MessageCircle size={14} color={COLORS.primary} />
-                        <Text style={styles.remarkText}>Admin: {item.adminRemark}</Text>
+                        <Text style={styles.remarkText}>Admin: {item.admin_remark}</Text>
                     </View>
                 ) : null}
             </View>
@@ -258,7 +257,7 @@ const DashboardPage = ({ navigation }) => {
                     {isAdmin && (
                         <TouchableOpacity
                             style={styles.exportBtn}
-                            onPress={() => exportToExcel(filteredMovements, user)}
+                            onPress={() => exportToExcel(filteredMovements, profiles)}
                         >
                             <Download size={16} color={COLORS.white} />
                             <Text style={styles.exportBtnText}>Export</Text>
@@ -283,7 +282,7 @@ const DashboardPage = ({ navigation }) => {
             {!isAdmin && (
                 <TouchableOpacity
                     style={styles.fab}
-                    onPress={() => navigation.navigate('MovementForm')}
+                    onPress={() => navigation.navigate('NewMovement')}
                 >
                     <Plus size={30} color={COLORS.white} />
                 </TouchableOpacity>
@@ -308,31 +307,31 @@ const DashboardPage = ({ navigation }) => {
                         <ScrollView style={styles.detailsScroll}>
                             <View style={styles.detailSection}>
                                 <Text style={styles.detailLabel}>Customer</Text>
-                                <Text style={styles.detailValue}>{selectedMovement?.customer}</Text>
+                                <Text style={styles.detailValue}>{selectedMovement?.customer_name}</Text>
                             </View>
 
                             <View style={styles.detailRow}>
                                 <View style={styles.detailSectionHalf}>
                                     <Text style={styles.detailLabel}>Date</Text>
-                                    <Text style={styles.detailValue}>{selectedMovement?.date}</Text>
+                                    <Text style={styles.detailValue}>{selectedMovement?.visit_date}</Text>
                                 </View>
                                 <View style={styles.detailSectionHalf}>
                                     <Text style={styles.detailLabel}>Engineer</Text>
-                                    <Text style={styles.detailValue}>{selectedMovement?.engineer}</Text>
+                                    <Text style={styles.detailValue}>{selectedMovement?.engineer_name}</Text>
                                 </View>
                             </View>
 
                             <View style={styles.detailSection}>
                                 <Text style={styles.detailLabel}>Person Met</Text>
-                                <Text style={styles.detailValue}>{selectedMovement?.person}</Text>
-                                {selectedMovement?.personMetPhone && (
-                                    <Text style={styles.detailValueSub}>{selectedMovement.personMetPhone}</Text>
+                                <Text style={styles.detailValue}>{selectedMovement?.person_met_name}</Text>
+                                {selectedMovement?.person_met_phone && (
+                                    <Text style={styles.detailValueSub}>{selectedMovement.person_met_phone}</Text>
                                 )}
                             </View>
 
                             <View style={styles.detailSection}>
                                 <Text style={styles.detailLabel}>Discussion Points</Text>
-                                {selectedMovement?.discussionPoints?.map((point, idx) => (
+                                {selectedMovement?.discussion_points?.map((point, idx) => (
                                     <View key={idx} style={styles.bulletRow}>
                                         <View style={styles.bullet} />
                                         <Text style={styles.bulletText}>{point}</Text>
@@ -342,7 +341,7 @@ const DashboardPage = ({ navigation }) => {
 
                             <View style={styles.detailSection}>
                                 <Text style={styles.detailLabel}>Action Plan (Tap to Toggle)</Text>
-                                {selectedMovement?.actionPlan?.map((item) => (
+                                {selectedMovement?.action_plans?.map((item) => (
                                     <TouchableOpacity
                                         key={item.id}
                                         style={styles.actionItemMini}
@@ -360,10 +359,10 @@ const DashboardPage = ({ navigation }) => {
                                 )) || <Text style={styles.emptyDetailText}>No action plan recorded</Text>}
                             </View>
 
-                            {selectedMovement?.adminRemark ? (
+                            {selectedMovement?.admin_remark ? (
                                 <View style={[styles.detailSection, styles.remarkSection]}>
                                     <Text style={styles.detailLabel}>Admin Remark</Text>
-                                    <Text style={styles.remarkTextLarge}>{selectedMovement.adminRemark}</Text>
+                                    <Text style={styles.remarkTextLarge}>{selectedMovement.admin_remark}</Text>
                                 </View>
                             ) : null}
                         </ScrollView>

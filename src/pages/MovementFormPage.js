@@ -113,28 +113,17 @@ const MovementFormPage = ({ navigation }) => {
 
         try {
             const newEntry = {
-                id: Date.now().toString(),
-                date: visitDate.toLocaleDateString(),
-                visitDate: visitDate.toLocaleDateString(), // keeping both for compatibility
-                customer: formData.customerName,
                 customerName: formData.customerName,
-                person: formData.personMetName,
                 personMetName: formData.personMetName,
                 personMetPhone: formData.personMetPhone,
+                visitDate: visitDate.toISOString().split('T')[0], // YYYY-MM-DD
+                followUpDate: followUpDate.toISOString().split('T')[0],
                 discussionPoints: formData.discussionPoints.filter(p => p.trim() !== ''),
-                actionPlan: formData.actionPlans,
-                followUpDate: followUpDate.toLocaleDateString(),
+                actionPlans: formData.actionPlans,
                 status: 'Pending',
-                adminRemark: '',
-                engineer: user.name,
-                engineerName: user.name,
-                engineerContact: user.number,
-                engineerLoc: user.postingLoc,
-                engineerEmail: user.email,
-                createdAt: new Date().toISOString(),
             };
 
-            await addMovement(newEntry);
+            await addMovement(newEntry, user.id, user.name);
             Alert.alert('Success', 'Movement record saved successfully!', [
                 { text: 'OK', onPress: () => navigation.goBack() }
             ]);

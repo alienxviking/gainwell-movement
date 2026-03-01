@@ -49,28 +49,16 @@ const RegisterPage = ({ navigation }) => {
         password: '',
         confirmPassword: '',
     });
-    const [email, setEmail] = useState(DOMAIN);
-    const [selection, setSelection] = useState(null);
+    const [username, setUsername] = useState('');
 
-    const handleFocus = () => {
-        const atIndex = email.indexOf(DOMAIN);
-        if (atIndex !== -1) {
-            setSelection({ start: atIndex, end: atIndex });
-        }
-    };
-
-    const handleEmailChange = (text) => {
-        if (!text.endsWith(DOMAIN)) {
-            const userPart = text.split('@')[0];
-            setEmail(userPart + DOMAIN);
-        } else {
-            setEmail(text);
-        }
+    const handleUsernameChange = (text) => {
+        const cleanText = text.replace(/@/g, '').toLowerCase();
+        setUsername(cleanText);
     };
 
     const handleRegister = async () => {
         try {
-            if (!formData.name || !email || !formData.number || !formData.password) {
+            if (!formData.name || !username || !formData.number || !formData.password) {
                 Alert.alert('Required Fields', 'Please fill in all details.');
                 return;
             }
@@ -84,7 +72,9 @@ const RegisterPage = ({ navigation }) => {
             }
 
             setLoading(true);
-            await register({ ...formData, email });
+            const fullEmail = `${username}${DOMAIN}`;
+            await register({ ...formData, email: fullEmail });
+            // Automatic login in AuthContext will trigger the app to move to Dashboard
         } catch (error) {
             Alert.alert('Registration Failed', error.message);
         } finally {
@@ -130,17 +120,18 @@ const RegisterPage = ({ navigation }) => {
                         onChangeText={(text) => setFormData({ ...formData, postingLoc: text })}
                     />
 
-                    <InputField
-                        icon={Mail}
-                        placeholder="Email (@gainwellindia.com)"
-                        autoCapitalize="none"
-                        keyboardType="email-address"
-                        value={email}
-                        onChangeText={handleEmailChange}
-                        onFocus={handleFocus}
-                        selection={selection}
-                        onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
-                    />
+                    <View style={styles.inputContainer}>
+                        <Mail size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Username"
+                            placeholderTextColor={COLORS.textSecondary}
+                            autoCapitalize="none"
+                            value={username}
+                            onChangeText={handleUsernameChange}
+                        />
+                        <Text style={styles.domainSuffix}>{DOMAIN}</Text>
+                    </View>
 
                     <InputField
                         icon={Lock}
@@ -269,6 +260,13 @@ const styles = StyleSheet.create({
         color: COLORS.primary,
         fontWeight: '700',
         fontSize: 14,
+    },
+    domainSuffix: {
+        color: COLORS.textSecondary,
+        fontSize: 14,
+        fontWeight: '600',
+        paddingRight: 12,
+        opacity: 0.7,
     },
 });
 

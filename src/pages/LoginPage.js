@@ -20,38 +20,32 @@ const LoginPage = ({ navigation }) => {
     const { login } = useAuth();
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const [email, setEmail] = useState('@gainwellindia.com');
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loginMode, setLoginMode] = useState('Normal');
     const [selection, setSelection] = useState(null);
 
     const DOMAIN = '@gainwellindia.com';
 
-    const handleFocus = () => {
-        const atIndex = email.indexOf(DOMAIN);
-        if (atIndex !== -1) {
-            setSelection({ start: atIndex, end: atIndex });
-        }
-    };
-
-    const handleEmailChange = (text) => {
-        if (!text.endsWith(DOMAIN)) {
-            const userPart = text.split('@')[0];
-            setEmail(userPart + DOMAIN);
-        } else {
-            setEmail(text);
-        }
+    const handleUsernameChange = (text) => {
+        // Remove any @ signs if user tries to type them
+        const cleanText = text.replace(/@/g, '').toLowerCase();
+        setUsername(cleanText);
     };
 
     const handleLogin = async () => {
         try {
-            if (!email || !password) {
-                Alert.alert('Required Fields', 'Please enter your email and password.');
+            if (!username || !password) {
+                Alert.alert('Required Fields', 'Please enter your username and password.');
                 return;
             }
             setLoading(true);
-            await login(email, password);
+            const fullEmail = `${username}${DOMAIN}`;
+            console.log('LoginPage: Attempting login for:', fullEmail);
+            await login(fullEmail, password);
+            console.log('LoginPage: Login function call completed');
         } catch (error) {
+            console.error('LoginPage: Login error:', error);
             Alert.alert('Login Failed', error.message);
         } finally {
             setLoading(false);
@@ -96,16 +90,13 @@ const LoginPage = ({ navigation }) => {
                         <Mail size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
                         <TextInput
                             style={styles.input}
-                            placeholder="Email"
+                            placeholder="Username"
                             placeholderTextColor={COLORS.textSecondary}
                             autoCapitalize="none"
-                            keyboardType="email-address"
-                            value={email}
-                            onChangeText={handleEmailChange}
-                            onFocus={handleFocus}
-                            selection={selection}
-                            onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
+                            value={username}
+                            onChangeText={handleUsernameChange}
                         />
+                        <Text style={styles.domainSuffix}>{DOMAIN}</Text>
                     </View>
 
                     <View style={styles.inputContainer}>
@@ -284,6 +275,13 @@ const styles = StyleSheet.create({
         color: COLORS.primary,
         fontWeight: '700',
         fontSize: 15,
+    },
+    domainSuffix: {
+        color: COLORS.textSecondary,
+        fontSize: 14,
+        fontWeight: '600',
+        paddingRight: 12,
+        opacity: 0.7,
     },
 });
 
