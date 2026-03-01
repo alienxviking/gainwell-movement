@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { LogIn, Mail, Lock, Eye, EyeOff, ShieldCheck, UserCheck, ShieldAlert } from 'lucide-react-native';
+import { LogIn, Mail, Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react-native';
 import GlassCard from '../components/GlassCard';
 
 const LoginPage = ({ navigation }) => {
@@ -22,7 +22,6 @@ const LoginPage = ({ navigation }) => {
     const [showPassword, setShowPassword] = useState(false);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [loginMode, setLoginMode] = useState('Normal');
     const [selection, setSelection] = useState(null);
 
     const DOMAIN = '@gainwellindia.com';
@@ -69,22 +68,6 @@ const LoginPage = ({ navigation }) => {
                 <GlassCard style={styles.card}>
                     <Text style={styles.cardTitle}>Sign In</Text>
 
-                    <View style={styles.modeSelector}>
-                        <TouchableOpacity
-                            style={[styles.modeButton, loginMode === 'Normal' && styles.modeButtonActive]}
-                            onPress={() => setLoginMode('Normal')}
-                        >
-                            <UserCheck size={18} color={loginMode === 'Normal' ? COLORS.white : COLORS.textSecondary} />
-                            <Text style={[styles.modeButtonText, loginMode === 'Normal' && styles.modeButtonTextActive]}>Engineer</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[styles.modeButton, loginMode === 'Admin' && styles.modeButtonActive]}
-                            onPress={() => setLoginMode('Admin')}
-                        >
-                            <ShieldAlert size={18} color={loginMode === 'Admin' ? COLORS.white : COLORS.textSecondary} />
-                            <Text style={[styles.modeButtonText, loginMode === 'Admin' && styles.modeButtonTextActive]}>Admin</Text>
-                        </TouchableOpacity>
-                    </View>
 
                     <View style={styles.inputContainer}>
                         <Mail size={20} color={COLORS.textSecondary} style={styles.inputIcon} />

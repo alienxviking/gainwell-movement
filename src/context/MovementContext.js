@@ -19,7 +19,7 @@ export const MovementProvider = ({ children }) => {
 
         if (user) {
             loadMovements();
-            if (user.role === 'Admin') {
+            if (user.is_admin === true) {
                 loadAllProfiles();
             }
 
@@ -128,7 +128,7 @@ export const MovementProvider = ({ children }) => {
                     follow_up_date: updatedMovement.follow_up_date,
                     discussion_points: updatedMovement.discussion_points,
                     action_plans: updatedMovement.action_plans,
-                    admin_remark: updatedMovement.admin_remark,
+                    admin_remark: updatedMovement.admin_remark || updatedMovement.admin_remarks,
                     status: updatedMovement.status
                 })
                 .eq('id', updatedMovement.id);

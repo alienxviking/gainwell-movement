@@ -1,8 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../utils/supabase';
 
-const AuthContext = createContext();
+const AuthContext = createContext({});
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -10,102 +9,87 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const testConnection = async () => {
-            try {
-                const { error } = await supabase.from('profiles').select('count', { count: 'exact', head: true });
-                if (error) {
-                    console.log('Supabase Connection Test (Profiles):', error.message);
-                } else {
-                    console.log('Supabase Connection Test: SUCCESS');
-                }
-            } catch (err) {
-                console.log('Supabase Connection Test (Catch):', err.message);
-            }
-        };
-        testConnection();
-
-        // Check active sessions and sets the user
+        // 1. Check active sessions on mount
         const setupSession = async () => {
-            console.log('Setting up initial session...');
-            const { data: { session }, error } = await supabase.auth.getSession();
-            if (error) console.error('Get initial session error:', error);
-            if (session) {
-                console.log('Session found for user:', session.user.id);
-                await fetchProfile(session.user.id);
-            } else {
-                console.log('No initial session found');
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                    await fetchProfile(session.user.id);
+                }
+            } catch (error) {
+                console.error('Session setup error:', error);
+            } finally {
                 setLoading(false);
             }
         };
 
+        setupSession();
+
+        // 2. Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
             console.log('Auth state changed event:', event);
             if (session) {
                 console.log('Session updated for user:', session.user.id);
                 await fetchProfile(session.user.id);
             } else {
-                console.log('Session cleared');
+                console.log('No session found');
                 setUser(null);
                 setIsAdmin(false);
-                setLoading(false);
             }
         });
 
-        setupSession();
         return () => subscription.unsubscribe();
     }, []);
 
-    const fetchProfile = async (userId) => {
+    const fetchProfile = async (uid) => {
         try {
-            console.log('Fetching profile for:', userId);
+            console.log('Fetching profile for:', uid);
             const { data, error } = await supabase
                 .from('profiles')
                 .select('*')
-                .eq('id', userId)
+                .eq('id', uid)
                 .single();
 
             if (error) {
-                // If profile doesn't exist yet (race condition during registration), don't error out loudly
-                if (error.code === 'PGRST116') {
-                    console.log('Profile not found yet (expected during registration)');
-                } else {
+                // If the error is PGRST116 (no rows found), it's likely a fresh registration
+                // We don't want to log this as a scary error in the console.
+                if (error.code !== 'PGRST116') {
                     console.error('Fetch Profile Error:', error.message);
                 }
-                setLoading(false);
                 return;
             }
 
             if (data) {
-                console.log('Profile found:', data.name, 'Role:', data.role);
+                console.log('Profile found:', data.name, 'Is Admin:', data.is_admin);
                 setUser(data);
-                setIsAdmin(data.role === 'Admin');
+                setIsAdmin(data.is_admin === true);
             } else {
                 console.log('No profile data found for user');
             }
-        } catch (e) {
-            console.error('Error in fetchProfile catch:', e);
-        } finally {
-            setLoading(false);
+        } catch (error) {
+            console.error('fetchProfile Exception:', error);
         }
     };
 
     const register = async (userData) => {
-        if (!userData.email.endsWith('@gainwellindia.com')) {
-            throw new Error('Official @gainwellindia.com email required.');
-        }
-
-        // 1. Sign up with Supabase Auth
         console.log('Registering with:', userData.email);
-        const { data, error: authError } = await supabase.auth.signUp({
+
+        // 1. Auth SignUp
+        const { data, error } = await supabase.auth.signUp({
             email: userData.email,
             password: userData.password,
+            options: {
+                data: {
+                    full_name: userData.name,
+                }
+            }
         });
 
-        if (authError) {
-            console.error('Supabase Auth Error Object:', JSON.stringify(authError, null, 2));
-            console.error('Supabase Auth Error Message:', authError.message);
-            throw authError;
+        if (error) {
+            console.error('Supabase Auth Error:', error.message);
+            throw error;
         }
+
         if (!data.user) {
             console.error('Registration failed: No user returned');
             throw new Error('Registration failed');
@@ -120,8 +104,8 @@ export const AuthProvider = ({ children }) => {
                 name: userData.name,
                 email: userData.email,
                 number: userData.number,
-                posting_loc: userData.posting_loc || userData.postingLoc, // support both just in case
-                role: userData.email.includes('admin') ? 'Admin' : 'Normal',
+                posting_loc: userData.posting_loc || userData.postingLoc,
+                is_admin: false,
             });
 
         if (profileError) {
@@ -136,11 +120,11 @@ export const AuthProvider = ({ children }) => {
             email: userData.email,
             number: userData.number,
             posting_loc: userData.posting_loc || userData.postingLoc,
-            role: userData.email.includes('admin') ? 'Admin' : 'Normal',
+            is_admin: false,
         };
 
         setUser(profileData);
-        setIsAdmin(profileData.role === 'Admin');
+        setIsAdmin(false);
         console.log('Automatic login successful for:', profileData.email);
     };
 
@@ -159,46 +143,53 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = async () => {
-        const { error } = await supabase.auth.signOut();
-        if (error) throw error;
+        await supabase.auth.signOut();
+        setUser(null);
+        setIsAdmin(false);
     };
 
-    const updateProfile = async (updatedData) => {
+    const updateProfile = async (updates) => {
         try {
+            console.log('Updating profile with:', updates);
             const { error } = await supabase
                 .from('profiles')
                 .update({
-                    name: updatedData.name,
-                    number: updatedData.number,
-                    posting_loc: updatedData.postingLoc
+                    name: updates.name,
+                    number: updates.number,
+                    posting_loc: updates.postingLoc || updates.posting_loc, // map UI field to DB field
                 })
                 .eq('id', user.id);
 
             if (error) throw error;
 
-            // Update local state to match DB schema
-            setUser(prev => ({
-                ...prev,
-                name: updatedData.name,
-                number: updatedData.number,
-                posting_loc: updatedData.postingLoc
-            }));
+            // Sync local state
+            const updatedUser = {
+                ...user,
+                name: updates.name,
+                number: updates.number,
+                posting_loc: updates.postingLoc || updates.posting_loc
+            };
+            setUser(updatedUser);
+            return { success: true };
         } catch (error) {
-            throw new Error('Failed to update profile');
+            console.error('Update Profile Error:', error.message);
+            throw error;
         }
     };
 
     return (
-        <AuthContext.Provider value={{ user, isAdmin, loading, login, register, logout, updateProfile }}>
+        <AuthContext.Provider value={{
+            user,
+            isAdmin,
+            loading,
+            login,
+            logout,
+            register,
+            updateProfile
+        }}>
             {children}
         </AuthContext.Provider>
     );
 };
 
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (!context) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-    return context;
-};
+export const useAuth = () => useContext(AuthContext);

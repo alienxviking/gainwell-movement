@@ -81,7 +81,7 @@ const DashboardPage = ({ navigation }) => {
 
     const openRemarkModal = (item) => {
         setSelectedMovement(item);
-        setRemarkText(item.admin_remark || '');
+        setRemarkText(item.admin_remark || item.admin_remarks || '');
         setRemarkModalVisible(true);
     };
 
@@ -185,10 +185,10 @@ const DashboardPage = ({ navigation }) => {
                     </View>
                 )}
 
-                {item.admin_remark ? (
+                {(item.admin_remark || item.admin_remarks) ? (
                     <View style={styles.remarkContainer}>
                         <MessageCircle size={14} color={COLORS.primary} />
-                        <Text style={styles.remarkText}>Admin: {item.admin_remark}</Text>
+                        <Text style={styles.remarkText}>Admin: {item.admin_remark || item.admin_remarks}</Text>
                     </View>
                 ) : null}
             </View>
@@ -359,10 +359,10 @@ const DashboardPage = ({ navigation }) => {
                                 )) || <Text style={styles.emptyDetailText}>No action plan recorded</Text>}
                             </View>
 
-                            {selectedMovement?.admin_remark ? (
+                            {(selectedMovement?.admin_remark || selectedMovement?.admin_remarks) ? (
                                 <View style={[styles.detailSection, styles.remarkSection]}>
                                     <Text style={styles.detailLabel}>Admin Remark</Text>
-                                    <Text style={styles.remarkTextLarge}>{selectedMovement.admin_remark}</Text>
+                                    <Text style={styles.remarkTextLarge}>{selectedMovement.admin_remark || selectedMovement.admin_remarks}</Text>
                                 </View>
                             ) : null}
                         </ScrollView>
