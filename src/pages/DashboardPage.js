@@ -10,6 +10,7 @@ import {
     Alert,
     ScrollView
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -36,6 +37,7 @@ const MONTHS = [
 const YEARS = ['2024', '2025', '2026'];
 
 const DashboardPage = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     const { user, isAdmin } = useAuth();
     const currentMonth = MONTHS[new Date().getMonth()];
     const currentYear = new Date().getFullYear().toString();
@@ -45,7 +47,7 @@ const DashboardPage = ({ navigation }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-    const { movements, profiles, updateMovement, deleteMovement } = useMovements();
+    const { movements, profiles, loading, loadMovements, updateMovement, deleteMovement } = useMovements();
 
     // Helper to filter data (Robust version with Data Isolation)
     const getFilteredData = () => {
@@ -162,6 +164,11 @@ const DashboardPage = ({ navigation }) => {
                 <View style={[styles.statusBadge, item.status === 'Completed' ? styles.statusCompleted : styles.statusPending]}>
                     <Text style={styles.statusText}>{item.status}</Text>
                 </View>
+                {item.pssr_required && (
+                    <View style={styles.pssrBadge}>
+                        <Text style={styles.pssrBadgeText}>PSSR</Text>
+                    </View>
+                )}
             </View>
 
             <View style={styles.cardContent}>
@@ -271,6 +278,8 @@ const DashboardPage = ({ navigation }) => {
                 renderItem={renderMovementItem}
                 keyExtractor={item => item.id}
                 contentContainerStyle={styles.listContent}
+                refreshing={loading}
+                onRefresh={loadMovements}
                 ListEmptyComponent={
                     <View style={styles.emptyState}>
                         <FileText size={60} color={COLORS.border} />
@@ -281,7 +290,7 @@ const DashboardPage = ({ navigation }) => {
 
             {!isAdmin && (
                 <TouchableOpacity
-                    style={styles.fab}
+                    style={[styles.fab, { bottom: 30 + insets.bottom }]}
                     onPress={() => navigation.navigate('NewMovement')}
                 >
                     <Plus size={30} color={COLORS.white} />
@@ -988,6 +997,23 @@ const styles = StyleSheet.create({
     monthTextActive: {
         color: COLORS.white,
         fontWeight: '700',
+    },
+    pssrBadge: {
+        backgroundColor: '#C81E1E', // Gainwell Red or distinct purple? User said PSSR. I'll use a strong color.
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+        marginLeft: 8,
+    },
+    pssrBadgeText: {
+        color: COLORS.white,
+        fontSize: 10,
+        fontWeight: '800',
+    },
+    statusBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
     },
     applyBtn: {
         backgroundColor: COLORS.primary,

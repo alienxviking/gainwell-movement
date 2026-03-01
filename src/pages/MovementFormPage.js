@@ -43,6 +43,7 @@ const MovementFormPage = ({ navigation }) => {
         actionPlans: [
             { id: 1, task: 'Follow up call', completed: false },
         ],
+        pssrRequired: false,
     });
 
     const [newActionItem, setNewActionItem] = useState('');
@@ -120,6 +121,7 @@ const MovementFormPage = ({ navigation }) => {
                 followUpDate: followUpDate.toISOString().split('T')[0],
                 discussionPoints: formData.discussionPoints.filter(p => p.trim() !== ''),
                 actionPlans: formData.actionPlans,
+                pssrRequired: formData.pssrRequired,
                 status: 'Pending',
             };
 
@@ -197,6 +199,18 @@ const MovementFormPage = ({ navigation }) => {
                             </View>
                         </View>
                     </View>
+
+                    <TouchableOpacity
+                        style={styles.checkboxRow}
+                        onPress={() => setFormData({ ...formData, pssrRequired: !formData.pssrRequired })}
+                    >
+                        <CheckSquare
+                            size={20}
+                            color={formData.pssrRequired ? COLORS.primary : COLORS.border}
+                            strokeWidth={formData.pssrRequired ? 3 : 2}
+                        />
+                        <Text style={styles.checkboxLabel}>PSSR Support Required?</Text>
+                    </TouchableOpacity>
                 </View>
 
                 <View style={[styles.card, { marginTop: SPACING.md }]}>
@@ -318,6 +332,18 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: COLORS.primary,
         marginBottom: SPACING.md,
+    },
+    checkboxRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: SPACING.md,
+        paddingVertical: 8,
+        gap: 10,
+    },
+    checkboxLabel: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: COLORS.text,
     },
     inputGroup: {
         marginBottom: SPACING.md,

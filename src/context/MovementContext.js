@@ -99,6 +99,7 @@ export const MovementProvider = ({ children }) => {
                     follow_up_date: newMovement.followUpDate,
                     discussion_points: newMovement.discussionPoints,
                     action_plans: newMovement.actionPlans,
+                    pssr_required: newMovement.pssrRequired || false,
                     status: newMovement.status || 'Pending'
                 })
                 .select()
@@ -129,6 +130,7 @@ export const MovementProvider = ({ children }) => {
                     discussion_points: updatedMovement.discussion_points,
                     action_plans: updatedMovement.action_plans,
                     admin_remark: updatedMovement.admin_remark || updatedMovement.admin_remarks,
+                    pssr_required: updatedMovement.pssr_required,
                     status: updatedMovement.status
                 })
                 .eq('id', updatedMovement.id);

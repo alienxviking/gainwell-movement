@@ -35,6 +35,7 @@ export const exportToExcel = async (data, profilesMap = {}) => {
                 'Action Plan': Array.isArray(item.action_plans)
                     ? item.action_plans.map(a => `${a.completed ? '[x]' : '[ ]'} ${a.task}`).join('; ')
                     : item.action_plans,
+                'PSSR Support': item.pssr_required ? 'Yes' : 'No',
                 'Admin Remarks': item.admin_remark || '',
                 'Status': item.status
             };
