@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, StyleSheet } from 'react-native';
-import { COLORS, SIZES, SHADOWS } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import { CheckCircle2, CheckSquare, MessageCircle, Trash2 } from 'lucide-react-native';
 
 const MovementDetailsModal = ({
@@ -12,6 +12,7 @@ const MovementDetailsModal = ({
     onDelete,
     onOpenRemark
 }) => {
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     if (!selectedMovement) return null;
 
     return (
@@ -22,94 +23,105 @@ const MovementDetailsModal = ({
             onRequestClose={onClose}
         >
             <View style={styles.modalOverlay}>
-                <View style={[styles.modalContent, { maxHeight: '90%' }]}>
+                <View style={[styles.modalContent, { backgroundColor: colors.surface, borderRadius: sizes.radiusLg, padding: spacing.lg, maxHeight: '90%' }]}>
                     <View style={styles.detailsHeader}>
-                        <Text style={styles.modalTitle}>Movement Details</Text>
+                        <Text style={[styles.modalTitle, { color: colors.text }]}>Movement Details</Text>
                         <TouchableOpacity onPress={onClose}>
-                            <CheckCircle2 size={24} color={COLORS.primary} />
+                            <CheckCircle2 size={24} color={colors.primary} />
                         </TouchableOpacity>
                     </View>
 
                     <ScrollView style={styles.detailsScroll}>
                         <View style={styles.detailSection}>
-                            <Text style={styles.detailLabel}>Customer</Text>
-                            <Text style={styles.detailValue}>{selectedMovement?.customer_name}</Text>
+                            <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Customer</Text>
+                            <Text style={[styles.detailValue, { color: colors.text }]}>{selectedMovement?.customer_name}</Text>
                         </View>
 
                         <View style={styles.detailRow}>
                             <View style={styles.detailSectionHalf}>
-                                <Text style={styles.detailLabel}>Date</Text>
-                                <Text style={styles.detailValue}>{selectedMovement?.visit_date}</Text>
+                                <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Date</Text>
+                                <Text style={[styles.detailValue, { color: colors.text }]}>{selectedMovement?.visit_date}</Text>
                             </View>
                             <View style={styles.detailSectionHalf}>
-                                <Text style={styles.detailLabel}>Engineer</Text>
-                                <Text style={styles.detailValue}>{selectedMovement?.engineer_name}</Text>
+                                <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Engineer</Text>
+                                <Text style={[styles.detailValue, { color: colors.text }]}>{selectedMovement?.engineer_name}</Text>
                             </View>
                         </View>
 
                         <View style={styles.detailSection}>
-                            <Text style={styles.detailLabel}>Person Met</Text>
-                            <Text style={styles.detailValue}>{selectedMovement?.person_met_name}</Text>
+                            <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Person Met</Text>
+                            <Text style={[styles.detailValue, { color: colors.text }]}>{selectedMovement?.person_met_name}</Text>
                             {selectedMovement?.person_met_phone && (
-                                <Text style={styles.detailValueSub}>{selectedMovement.person_met_phone}</Text>
+                                <Text style={[styles.detailValueSub, { color: colors.primary }]}>{selectedMovement.person_met_phone}</Text>
                             )}
                         </View>
 
                         <View style={styles.detailSection}>
-                            <Text style={styles.detailLabel}>Discussion Points</Text>
+                            <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Discussion Points</Text>
                             {selectedMovement?.discussion_points?.map((point, idx) => (
                                 <View key={idx} style={styles.bulletRow}>
-                                    <View style={styles.bullet} />
-                                    <Text style={styles.bulletText}>{point}</Text>
+                                    <View style={[styles.bullet, { backgroundColor: colors.primary }]} />
+                                    <Text style={[styles.bulletText, { color: colors.text }]}>{point}</Text>
                                 </View>
-                            )) || <Text style={styles.emptyDetailText}>No points recorded</Text>}
+                            )) || <Text style={[styles.emptyDetailText, { color: colors.textSecondary }]}>No points recorded</Text>}
                         </View>
 
                         <View style={styles.detailSection}>
-                            <Text style={styles.detailLabel}>Action Plan (Tap to Toggle)</Text>
+                            <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Action Plan (Tap to Toggle)</Text>
                             {selectedMovement?.action_plans?.map((item) => (
                                 <TouchableOpacity
                                     key={item.id}
-                                    style={styles.actionItemMini}
+                                    style={[styles.actionItemMini, { borderBottomColor: colors.border }]}
                                     onPress={() => onToggleAction(item.id)}
                                 >
                                     <CheckSquare
                                         size={18}
-                                        color={item.completed ? COLORS.success : COLORS.border}
+                                        color={item.completed ? colors.success : colors.border}
                                         strokeWidth={item.completed ? 3 : 2}
                                     />
-                                    <Text style={[styles.actionTextMini, item.completed && styles.actionTextCompleted]}>
+                                    <Text style={[
+                                        styles.actionTextMini, 
+                                        { color: colors.text },
+                                        item.completed && { textDecorationLine: 'line-through', color: colors.textSecondary }
+                                    ]}>
                                         {item.task}
                                     </Text>
                                 </TouchableOpacity>
-                            )) || <Text style={styles.emptyDetailText}>No action plan recorded</Text>}
+                            )) || <Text style={[styles.emptyDetailText, { color: colors.textSecondary }]}>No action plan recorded</Text>}
                         </View>
 
                         {(selectedMovement?.admin_remark || selectedMovement?.admin_remarks) ? (
-                            <View style={[styles.detailSection, styles.remarkSection]}>
-                                <Text style={styles.detailLabel}>Admin Remark</Text>
-                                <Text style={styles.remarkTextLarge}>{selectedMovement.admin_remark || selectedMovement.admin_remarks}</Text>
+                            <View style={[
+                                styles.detailSection, 
+                                styles.remarkSection, 
+                                { 
+                                    backgroundColor: isDark ? colors.inputBackground : '#F1F5F9',
+                                    borderLeftColor: colors.primary
+                                }
+                            ]}>
+                                <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Admin Remark</Text>
+                                <Text style={[styles.remarkTextLarge, { color: colors.primary }]}>{selectedMovement.admin_remark || selectedMovement.admin_remarks}</Text>
                             </View>
                         ) : null}
                     </ScrollView>
 
                     {isAdmin && (
-                        <View style={styles.adminActionsRow}>
+                        <View style={[styles.adminActionsRow, { borderTopColor: colors.border }]}>
                             <TouchableOpacity
-                                style={[styles.addRemarkBtnLarge, { flex: 2 }]}
+                                style={[styles.addRemarkBtnLarge, { flex: 2, backgroundColor: colors.primary }]}
                                 onPress={() => {
                                     onClose();
                                     onOpenRemark(selectedMovement);
                                 }}
                             >
-                                <MessageCircle size={20} color={COLORS.white} />
-                                <Text style={styles.addRemarkBtnText}>Edit Remark</Text>
+                                <MessageCircle size={20} color={colors.white} />
+                                <Text style={[styles.addRemarkBtnText, { color: colors.white }]}>Edit Remark</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
-                                style={styles.deleteBtn}
+                                style={[styles.deleteBtn, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.1)' : '#FEE2E2' }]}
                                 onPress={onDelete}
                             >
-                                <Trash2 size={20} color={COLORS.error} />
+                                <Trash2 size={20} color={colors.error} />
                             </TouchableOpacity>
                         </View>
                     )}
@@ -127,9 +139,7 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     modalContent: {
-        backgroundColor: COLORS.white,
         borderRadius: 24,
-        padding: SIZES.padding,
     },
     detailsHeader: {
         flexDirection: 'row',
@@ -140,7 +150,6 @@ const styles = StyleSheet.create({
     modalTitle: {
         fontSize: 24,
         fontWeight: '900',
-        color: COLORS.text,
         letterSpacing: -0.5,
     },
     detailsScroll: {
@@ -159,7 +168,6 @@ const styles = StyleSheet.create({
     },
     detailLabel: {
         fontSize: 12,
-        color: COLORS.textSecondary,
         fontWeight: '700',
         marginBottom: 8,
         textTransform: 'uppercase',
@@ -167,12 +175,10 @@ const styles = StyleSheet.create({
     },
     detailValue: {
         fontSize: 16,
-        color: COLORS.text,
         fontWeight: '600',
     },
     detailValueSub: {
         fontSize: 14,
-        color: COLORS.primary,
         fontWeight: '500',
         marginTop: 4,
     },
@@ -185,20 +191,17 @@ const styles = StyleSheet.create({
         width: 6,
         height: 6,
         borderRadius: 3,
-        backgroundColor: COLORS.primary,
         marginTop: 8,
         marginRight: 10,
     },
     bulletText: {
         flex: 1,
         fontSize: 15,
-        color: COLORS.text,
         lineHeight: 22,
         fontWeight: '500',
     },
     emptyDetailText: {
         fontSize: 14,
-        color: COLORS.textSecondary,
         fontStyle: 'italic',
     },
     actionItemMini: {
@@ -206,29 +209,23 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 10,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
         gap: 12,
     },
     actionTextMini: {
         flex: 1,
         fontSize: 15,
-        color: COLORS.text,
         fontWeight: '500',
     },
     actionTextCompleted: {
         textDecorationLine: 'line-through',
-        color: COLORS.textSecondary,
     },
     remarkSection: {
-        backgroundColor: '#F1F5F9',
         padding: 15,
         borderRadius: 12,
         borderLeftWidth: 4,
-        borderLeftColor: COLORS.primary,
     },
     remarkTextLarge: {
         fontSize: 15,
-        color: COLORS.primary,
         fontWeight: '500',
         lineHeight: 22,
     },
@@ -238,20 +235,17 @@ const styles = StyleSheet.create({
         gap: 12,
         paddingTop: 15,
         borderTopWidth: 1,
-        borderTopColor: COLORS.border,
         alignItems: 'center',
     },
     addRemarkBtnLarge: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: COLORS.primary,
         padding: 14,
         borderRadius: 100,
         gap: 8,
     },
     addRemarkBtnText: {
-        color: COLORS.white,
         fontWeight: '700',
         fontSize: 15,
     },
@@ -259,7 +253,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FEE2E2',
         width: 50,
         height: 50,
         borderRadius: 25,

@@ -9,13 +9,14 @@ import {
     RefreshControl
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { User as UserIcon, Check, X, ShieldAlert, LogOut } from 'lucide-react-native';
 import CustomAlert from '../components/CustomAlert';
 
 const AdminDashboardPage = ({ navigation }) => {
     const insets = useSafeAreaInsets();
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     const { user, fetchAdminRequests, updateAdminRequestStatus, logout } = useAuth();
     const [requests, setRequests] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -62,49 +63,53 @@ const AdminDashboardPage = ({ navigation }) => {
     };
 
     const renderRequestItem = ({ item }) => (
-        <View style={styles.requestCard}>
+        <View style={[styles.requestCard, { backgroundColor: colors.surface, ...shadows.light }]}>
             <View style={styles.cardHeader}>
-                <View style={styles.avatarMini}>
-                    <UserIcon size={20} color={COLORS.primary} />
+                <View style={[styles.avatarMini, { backgroundColor: colors.inputBackground }]}>
+                    <UserIcon size={20} color={colors.primary} />
                 </View>
                 <View style={styles.userInfo}>
-                    <Text style={styles.userName}>{item.user_name}</Text>
-                    <Text style={styles.userEmail}>{item.user_email}</Text>
+                    <Text style={[styles.userName, { color: colors.text }]}>{item.user_name}</Text>
+                    <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{item.user_email}</Text>
                 </View>
-                <Text style={styles.requestDate}>
+                <Text style={[styles.requestDate, { color: colors.textSecondary }]}>
                     {new Date(item.created_at).toLocaleDateString()}
                 </Text>
             </View>
 
             <View style={styles.cardActions}>
                 <TouchableOpacity
-                    style={[styles.actionBtn, styles.rejectBtn]}
+                    style={[styles.actionBtn, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.1)' : '#FFF1F2' }]}
                     onPress={() => handleAction(item.id, item.user_id, 'rejected')}
                 >
                     <X size={18} color="#EF4444" />
-                    <Text style={styles.rejectBtnText}>Reject</Text>
+                    <Text style={[styles.rejectBtnText, { color: '#EF4444' }]}>Reject</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                    style={[styles.actionBtn, styles.approveBtn]}
+                    style={[styles.actionBtn, { backgroundColor: colors.primary }]}
                     onPress={() => handleAction(item.id, item.user_id, 'approved')}
                 >
-                    <Check size={18} color={COLORS.white} />
-                    <Text style={styles.approveBtnText}>Approve</Text>
+                    <Check size={18} color={colors.white} />
+                    <Text style={[styles.approveBtnText, { color: colors.white }]}>Approve</Text>
                 </TouchableOpacity>
             </View>
         </View>
     );
 
     return (
-        <View style={styles.container}>
-            <View style={[styles.header, { paddingTop: Math.max(insets.top + 20, 60) }]}>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={[styles.header, { 
+                paddingTop: Math.max(insets.top + 20, 60),
+                backgroundColor: colors.surface,
+                ...shadows.light
+            }]}>
                 <View style={styles.welcomeSection}>
-                    <Text style={styles.welcomeText}>Hello, Admin</Text>
-                    <Text style={styles.roleText}>Super Administrator Panel</Text>
+                    <Text style={[styles.welcomeText, { color: colors.text }]}>Hello, Admin</Text>
+                    <Text style={[styles.roleText, { color: colors.primary }]}>Super Administrator Panel</Text>
                 </View>
                 <TouchableOpacity
-                    style={styles.logoutBtn}
+                    style={[styles.logoutBtn, { backgroundColor: colors.inputBackground }]}
                     onPress={() => {
                         CustomAlert.alert('Logout', 'Are you sure you want to logout?', [
                             { text: 'Cancel', style: 'cancel' },
@@ -112,14 +117,14 @@ const AdminDashboardPage = ({ navigation }) => {
                         ]);
                     }}
                 >
-                    <LogOut size={24} color={COLORS.primary} />
+                    <LogOut size={24} color={colors.primary} />
                 </TouchableOpacity>
             </View>
 
             <View style={styles.titleSection}>
-                <Text style={styles.sectionTitle}>Pending Requests</Text>
-                <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{requests.length}</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Pending Requests</Text>
+                <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+                    <Text style={[styles.badgeText, { color: colors.white }]}>{requests.length}</Text>
                 </View>
             </View>
 
@@ -127,15 +132,15 @@ const AdminDashboardPage = ({ navigation }) => {
                 data={requests}
                 renderItem={renderRequestItem}
                 keyExtractor={item => item.id}
-                contentContainerStyle={styles.listContent}
+                contentContainerStyle={[styles.listContent, { padding: spacing.lg }]}
                 refreshControl={
-                    <RefreshControl refreshing={loading} onRefresh={loadRequests} color={COLORS.primary} />
+                    <RefreshControl refreshing={loading} onRefresh={loadRequests} color={colors.primary} />
                 }
                 ListEmptyComponent={
                     !loading && (
                         <View style={styles.emptyState}>
-                            <ShieldAlert size={60} color={COLORS.border} />
-                            <Text style={styles.emptyText}>No pending admin requests.</Text>
+                            <ShieldAlert size={60} color={colors.border} />
+                            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No pending admin requests.</Text>
                         </View>
                     )
                 }
@@ -147,16 +152,12 @@ const AdminDashboardPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FAFAFA',
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: SPACING.lg,
-        paddingBottom: SPACING.lg,
-        backgroundColor: COLORS.white,
-        ...SHADOWS.light,
+        paddingBottom: 24,
     },
     welcomeSection: {
         flex: 1,
@@ -164,12 +165,10 @@ const styles = StyleSheet.create({
     welcomeText: {
         fontSize: 28,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -1,
     },
     roleText: {
         fontSize: 15,
-        color: COLORS.primary,
         fontWeight: '700',
         marginTop: 2,
     },
@@ -177,14 +176,12 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: '#F4F4F5',
         justifyContent: 'center',
         alignItems: 'center',
     },
     titleSection: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: SPACING.lg,
         marginTop: 24,
         marginBottom: 16,
         gap: 12,
@@ -192,29 +189,23 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontSize: 18,
         fontWeight: '800',
-        color: '#18181B',
     },
     badge: {
-        backgroundColor: COLORS.primary,
         paddingHorizontal: 10,
         paddingVertical: 2,
         borderRadius: 100,
     },
     badgeText: {
-        color: COLORS.white,
         fontSize: 12,
         fontWeight: '900',
     },
     listContent: {
-        padding: SPACING.lg,
         paddingBottom: 40,
     },
     requestCard: {
-        backgroundColor: COLORS.white,
         borderRadius: 24,
         padding: 20,
         marginBottom: 16,
-        ...SHADOWS.light,
     },
     cardHeader: {
         flexDirection: 'row',
@@ -225,7 +216,6 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: '#F1F5F9',
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
@@ -236,16 +226,13 @@ const styles = StyleSheet.create({
     userName: {
         fontSize: 17,
         fontWeight: '800',
-        color: '#18181B',
     },
     userEmail: {
         fontSize: 14,
-        color: '#64748B',
         fontWeight: '500',
     },
     requestDate: {
         fontSize: 12,
-        color: '#94A3B8',
         fontWeight: '600',
     },
     cardActions: {
@@ -270,10 +257,8 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
     approveBtn: {
-        backgroundColor: COLORS.primary,
     },
     approveBtnText: {
-        color: COLORS.white,
         fontWeight: '700',
         fontSize: 14,
     },
@@ -283,7 +268,6 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         marginTop: 16,
-        color: '#94A3B8',
         fontSize: 16,
         fontWeight: '600',
     },

@@ -9,9 +9,9 @@ import {
     SafeAreaView,
     ScrollView,
 } from 'react-native';
-import { COLORS, SPACING, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { useMovements } from '../context/MovementContext';
+import { useTheme } from '../context/ThemeContext';
 import {
     ArrowLeft,
     SunMoon,
@@ -26,6 +26,7 @@ import {
 const ProfilePage = ({ navigation }) => {
     const insets = useSafeAreaInsets();
     const { user, isAdmin, logout, requestAdminStatus } = useAuth();
+    const { isDark, toggleTheme, colors, spacing, shadows } = useTheme();
 
     const MenuRow = ({ icon: Icon, title, iconBg, iconColor, onPress }) => (
         <TouchableOpacity style={styles.menuRow} onPress={onPress} activeOpacity={0.7}>
@@ -33,20 +34,20 @@ const ProfilePage = ({ navigation }) => {
                 <View style={[styles.menuIconWrapper, { backgroundColor: iconBg }]}>
                     <Icon size={20} color={iconColor} />
                 </View>
-                <Text style={styles.menuTitle}>{title}</Text>
+                <Text style={[styles.menuTitle, { color: colors.text }]}>{title}</Text>
             </View>
-            <ChevronRight size={20} color={COLORS.textSecondary} />
+            <ChevronRight size={20} color={colors.textSecondary} />
         </TouchableOpacity>
     );
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40), paddingHorizontal: SPACING.lg }]}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn}>
-                    <ArrowLeft size={20} color="#18181B" strokeWidth={2.5} />
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40), paddingHorizontal: spacing.lg }]}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.iconBtn, { backgroundColor: colors.surface, ...shadows.light }]}>
+                    <ArrowLeft size={20} color={colors.text} strokeWidth={2.5} />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Settings')}>
-                    <SunMoon size={20} color="#18181B" strokeWidth={2.5} />
+                <TouchableOpacity style={[styles.iconBtn, { backgroundColor: colors.surface, ...shadows.light }]} onPress={toggleTheme}>
+                    <SunMoon size={20} color={isDark ? "#FBBF24" : colors.text} strokeWidth={2.5} />
                 </TouchableOpacity>
             </View>
 
@@ -54,21 +55,21 @@ const ProfilePage = ({ navigation }) => {
 
                 {/* Avatar Section */}
                 <View style={styles.avatarSection}>
-                    <View style={styles.avatarGlow}>
-                        <View style={styles.avatarCircle}>
-                            <User size={48} color={COLORS.primary} strokeWidth={2} />
+                    <View style={[styles.avatarGlow, { backgroundColor: isDark ? colors.inputBackground : '#F3F4F6' }]}>
+                        <View style={[styles.avatarCircle, { backgroundColor: colors.surface, ...shadows.medium }]}>
+                            <User size={48} color={colors.primary} strokeWidth={2} />
                         </View>
                     </View>
-                    <Text style={styles.userName}>{user?.name || 'User Name'}</Text>
-                    <Text style={styles.userEmail}>{user?.email || 'user@gainwellindia.com'}</Text>
+                    <Text style={[styles.userName, { color: colors.text }]}>{user?.name || 'User Name'}</Text>
+                    <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{user?.email || 'user@gainwellindia.com'}</Text>
                 </View>
 
                 {/* Settings Menu Card */}
-                <View style={styles.menuCard}>
+                <View style={[styles.menuCard, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <MenuRow
                         icon={User}
                         title="Account"
-                        iconBg="#EDE9FE" // Light purple
+                        iconBg={isDark ? "rgba(139, 92, 246, 0.15)" : "#EDE9FE"} 
                         iconColor="#8B5CF6"
                         onPress={() => navigation.navigate('AccountSettings')}
                     />
@@ -76,7 +77,7 @@ const ProfilePage = ({ navigation }) => {
                     <MenuRow
                         icon={Shield}
                         title="Request Admin"
-                        iconBg="#FEF3C7" // Light yellow
+                        iconBg={isDark ? "rgba(245, 158, 11, 0.15)" : "#FEF3C7"}
                         iconColor="#F59E0B"
                         onPress={async () => {
                             if (isAdmin) {
@@ -99,7 +100,7 @@ const ProfilePage = ({ navigation }) => {
                     <MenuRow
                         icon={Bell}
                         title="Notifications"
-                        iconBg="#E0F2FE" // Light blue
+                        iconBg={isDark ? "rgba(14, 165, 233, 0.15)" : "#E0F2FE"}
                         iconColor="#0EA5E9"
                         onPress={() => navigation.navigate('NotificationSettings')}
                     />
@@ -107,7 +108,7 @@ const ProfilePage = ({ navigation }) => {
                     <MenuRow
                         icon={HelpCircle}
                         title="Help & Support"
-                        iconBg="#DCFCE7" // Light green
+                        iconBg={isDark ? "rgba(34, 197, 94, 0.15)" : "#DCFCE7"}
                         iconColor="#22C55E"
                         onPress={() => { }}
                     />
@@ -115,7 +116,7 @@ const ProfilePage = ({ navigation }) => {
                     <MenuRow
                         icon={LogOut}
                         title="Sign Out"
-                        iconBg="#FEE2E2" // Light red
+                        iconBg={isDark ? "rgba(239, 68, 68, 0.15)" : "#FEE2E2"}
                         iconColor="#EF4444"
                         onPress={() => {
                             CustomAlert.alert('Sign Out', 'Are you sure you want to sign out?', [
@@ -134,28 +135,23 @@ const ProfilePage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FAFAFA', // Exact soft off-white from the image
     },
     topBar: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: SPACING.lg,
         paddingTop: 40,
-        paddingBottom: SPACING.md,
     },
     iconBtn: {
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.light,
         elevation: 2,
     },
     scrollContent: {
-        paddingHorizontal: SPACING.xl,
+        paddingHorizontal: 24,
         paddingBottom: 60,
     },
     avatarSection: {
@@ -167,7 +163,6 @@ const styles = StyleSheet.create({
         width: 140,
         height: 140,
         borderRadius: 70,
-        backgroundColor: '#F3F4F6', // Outer faint glow
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 20,
@@ -176,30 +171,24 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         borderRadius: 50,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.medium,
         elevation: 5,
     },
     userName: {
         fontSize: 28,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -0.5,
         marginBottom: 6,
     },
     userEmail: {
         fontSize: 15,
-        color: '#A1A1AA',
         fontWeight: '500',
     },
     menuCard: {
-        backgroundColor: COLORS.white,
         borderRadius: 32,
         paddingVertical: 12,
-        paddingHorizontal: SPACING.md,
-        ...SHADOWS.light,
+        paddingHorizontal: 16,
         elevation: 3,
     },
     menuRow: {
@@ -207,7 +196,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingVertical: 16,
-        paddingHorizontal: SPACING.sm,
+        paddingHorizontal: 8,
     },
     menuLeft: {
         flexDirection: 'row',
@@ -216,26 +205,23 @@ const styles = StyleSheet.create({
     menuIconWrapper: {
         width: 44,
         height: 44,
-        borderRadius: 16, // Soft squircle for icons inside
+        borderRadius: 16, 
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 16,
     },
     menuTitle: {
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '700',
         marginBottom: 2,
     },
     menuSubtitle: {
         fontSize: 13,
-        color: '#A1A1AA',
         fontWeight: '500',
     },
     divider: {
         height: 1,
-        backgroundColor: '#F4F4F5',
-        marginLeft: 70, // skip the icon horizontally
+        marginLeft: 70, 
     }
 });
 

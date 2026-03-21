@@ -11,8 +11,8 @@ import {
     ActivityIndicator
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { Plus, Search, Filter, FileText, Download, User as UserIcon } from 'lucide-react-native';
 import { exportToExcel } from '../utils/exportUtils';
 import { useMovements } from '../context/MovementContext';
@@ -35,6 +35,7 @@ const YEARS = Array.from({ length: 5 }, (_, i) => (currentYear - 1 + i).toString
 const DashboardPage = ({ navigation }) => {
     const insets = useSafeAreaInsets();
     const { user, isAdmin } = useAuth();
+    const { colors, spacing, shadows, sizes } = useTheme();
     
     const currentMonthName = MONTHS[new Date().getMonth()];
     const currentYearStr = currentYear.toString();
@@ -148,33 +149,37 @@ const DashboardPage = ({ navigation }) => {
     if (!user) {
         return (
             <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-                <ActivityIndicator size="large" color={COLORS.primary} />
+                <ActivityIndicator size="large" color={colors.primary} />
             </View>
         );
     }
 
     return (
-        <View style={styles.container}>
-            <View style={[styles.header, { paddingTop: Math.max(insets.top + 20, 60) }]}>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={[styles.header, { 
+                paddingTop: Math.max(insets.top + 20, 60),
+                backgroundColor: colors.surface,
+                ...shadows.light
+            }]}>
                 <View style={styles.welcomeSection}>
-                    <Text style={styles.welcomeText} numberOfLines={1}>Hello, {user?.name.split(' ')[0] || 'User'}</Text>
-                    <Text style={styles.roleText}>{isAdmin ? 'Administrator' : 'Engineer'}</Text>
+                    <Text style={[styles.welcomeText, { color: colors.text }]} numberOfLines={1}>Hello, {user?.name.split(' ')[0] || 'User'}</Text>
+                    <Text style={[styles.roleText, { color: colors.textSecondary }]}>{isAdmin ? 'Administrator' : 'Engineer'}</Text>
                 </View>
                 <TouchableOpacity
-                    style={styles.profileIcon}
+                    style={[styles.profileIcon, { backgroundColor: colors.inputBackground }]}
                     onPress={() => navigation.navigate('Profile')}
                 >
-                    <UserIcon size={24} color={COLORS.primary} />
+                    <UserIcon size={24} color={colors.primary} />
                 </TouchableOpacity>
             </View>
 
-            <View style={styles.filterSection}>
-                <View style={styles.searchBar}>
-                    <Search size={20} color={COLORS.textSecondary} />
+            <View style={[styles.filterSection, { backgroundColor: colors.background }]}>
+                <View style={[styles.searchBar, { backgroundColor: colors.inputBackground }]}>
+                    <Search size={20} color={colors.textSecondary} />
                     <TextInput
-                        style={styles.searchInput}
+                        style={[styles.searchInput, { color: colors.text }]}
                         placeholder="Search by customer..."
-                        placeholderTextColor={COLORS.textSecondary}
+                        placeholderTextColor={colors.textSecondary}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
                     />
@@ -182,19 +187,19 @@ const DashboardPage = ({ navigation }) => {
 
                 <View style={styles.filterRow}>
                     <TouchableOpacity
-                        style={styles.filterChip}
+                        style={[styles.filterChip, { backgroundColor: colors.inputBackground }]}
                         onPress={() => setFilterModalVisible(true)}
                     >
-                        <Filter size={14} color={COLORS.textSecondary} />
-                        <Text style={styles.filterChipText}>{filterMonth} {filterYear}</Text>
+                        <Filter size={14} color={colors.textSecondary} />
+                        <Text style={[styles.filterChipText, { color: colors.textSecondary }]}>{filterMonth} {filterYear}</Text>
                     </TouchableOpacity>
                     {isAdmin && (
                         <TouchableOpacity
-                            style={styles.exportBtn}
+                            style={[styles.exportBtn, { backgroundColor: colors.inputBackground }]}
                             onPress={() => exportToExcel(filteredMovements, profiles)}
                         >
-                            <Download size={14} color={COLORS.text} />
-                            <Text style={styles.exportBtnText}>Export CSV</Text>
+                            <Download size={14} color={colors.text} />
+                            <Text style={[styles.exportBtnText, { color: colors.primary }]}>Export CSV</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -211,23 +216,27 @@ const DashboardPage = ({ navigation }) => {
                     />
                 )}
                 keyExtractor={item => item.id}
-                contentContainerStyle={styles.listContent}
+                contentContainerStyle={[styles.listContent, { padding: spacing.lg }]}
                 refreshing={loading}
                 onRefresh={loadMovements}
                 ListEmptyComponent={
                     <View style={styles.emptyState}>
-                        <FileText size={60} color={COLORS.border} />
-                        <Text style={styles.emptyText}>No records found for this period.</Text>
+                        <FileText size={60} color={colors.border} />
+                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No records found for this period.</Text>
                     </View>
                 }
             />
 
             {!isAdmin && (
                 <TouchableOpacity
-                    style={[styles.fab, { bottom: 30 + insets.bottom }]}
+                    style={[styles.fab, { 
+                        bottom: 30 + insets.bottom,
+                        backgroundColor: colors.primary,
+                        ...shadows.premium
+                    }]}
                     onPress={() => navigation.navigate('NewMovement')}
                 >
-                    <Plus size={30} color={COLORS.white} />
+                    <Plus size={30} color={colors.white} />
                 </TouchableOpacity>
             )}
 
@@ -267,29 +276,25 @@ const DashboardPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.white,
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: SPACING.lg,
-        paddingBottom: SPACING.lg,
-        backgroundColor: COLORS.white,
+        paddingHorizontal: 20,
+        paddingBottom: 20,
     },
     welcomeSection: {
-        flex: 1, // Let text take remaining space without pushing profile offscreen
+        flex: 1, 
         marginRight: 15,
     },
     welcomeText: {
-        fontSize: 28, // Scaled down slightly
+        fontSize: 28, 
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -1,
     },
     roleText: {
         fontSize: 15,
-        color: '#A1A1AA',
         fontWeight: '600',
         marginTop: 2,
     },
@@ -297,19 +302,16 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: '#F4F4F5',
         justifyContent: 'center',
         alignItems: 'center',
     },
     filterSection: {
-        paddingHorizontal: SPACING.lg,
-        paddingBottom: SPACING.md,
-        backgroundColor: COLORS.white,
+        paddingHorizontal: 20,
+        paddingBottom: 16,
     },
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F4F4F5',
         borderRadius: 100,
         paddingHorizontal: 24,
         height: 64,
@@ -319,7 +321,6 @@ const styles = StyleSheet.create({
         flex: 1,
         marginLeft: 12,
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '600',
     },
     filterRow: {
@@ -330,46 +331,38 @@ const styles = StyleSheet.create({
     filterChip: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.inputBackground,
         paddingHorizontal: 16,
         paddingVertical: 10,
-        borderRadius: SIZES.radiusLg,
+        borderRadius: 16,
         gap: 8,
     },
     filterChipText: {
         fontSize: 14,
         fontWeight: '700',
-        color: COLORS.textSecondary,
     },
     exportBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.inputBackground,
         paddingHorizontal: 16,
         paddingVertical: 10,
-        borderRadius: SIZES.radiusLg,
+        borderRadius: 16,
         gap: 8,
     },
     exportBtnText: {
-        color: COLORS.primary,
         fontWeight: '700',
         fontSize: 14,
     },
     listContent: {
-        padding: SPACING.lg,
         paddingBottom: 120,
     },
     fab: {
         position: 'absolute',
-        bottom: 30,
         right: 25,
         width: 64,
         height: 64,
         borderRadius: 32,
-        backgroundColor: '#0F172A', // Deep Indigo
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.premium,
     },
     emptyState: {
         alignItems: 'center',
@@ -377,7 +370,6 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         marginTop: 20,
-        color: COLORS.textSecondary,
         fontSize: 16,
         fontWeight: '500',
     },

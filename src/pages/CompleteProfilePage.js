@@ -14,11 +14,12 @@ import {
     Image
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { Zap } from 'lucide-react-native';
 
 const CompleteProfilePage = ({ navigation }) => {
     const { user, updateProfile } = useAuth();
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     const [number, setNumber] = useState(user?.number || '');
     const [postingLoc, setPostingLoc] = useState(user?.posting_loc || user?.postingLoc || '');
     const [loading, setLoading] = useState(false);
@@ -44,44 +45,47 @@ const CompleteProfilePage = ({ navigation }) => {
     return (
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.container}
+            style={[styles.container, { backgroundColor: colors.background }]}
         >
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <View style={styles.header}>
+                <View style={[styles.header, { marginBottom: spacing.xl }]}>
                     <Image 
                         source={require('../../assets/logo.png')} 
                         style={styles.logoImage} 
                         resizeMode="contain" 
                     />
-                    <Text style={styles.welcomeText}>Hey,{"\n"}Complete Setup.</Text>
+                    <Text style={[styles.welcomeText, { color: colors.text }]}>Hey,{"\n"}Complete Setup.</Text>
                     
                     <View style={styles.inlineLinkRow}>
-                        <Text style={styles.inlineText}>Just a few more details</Text>
+                        <Text style={[styles.inlineText, { color: colors.textSecondary }]}>Just a few more details</Text>
                     </View>
                 </View>
 
                 <View style={styles.formSection}>
-                    <View style={[styles.inputContainer, styles.inputActive]}>
+                    <View style={[
+                        styles.inputContainer, 
+                        { backgroundColor: isDark ? 'rgba(251, 191, 36, 0.15)' : '#FDE68A' }
+                    ]}>
                         <TextInput
-                            style={[styles.input, styles.inputTextActive]}
+                            style={[styles.input, { color: isDark ? colors.text : '#523B13' }]}
                             placeholder="Contact Number"
-                            placeholderTextColor="#8C6F3B"
+                            placeholderTextColor={isDark ? colors.textSecondary : "#8C6F3B"}
                             value={number}
                             onChangeText={setNumber}
                             keyboardType="phone-pad"
                             editable={!loading}
                         />
-                        <View style={styles.badge}>
-                            <Zap size={14} color="#523B13" fill="#523B13" />
+                        <View style={[styles.badge, { backgroundColor: colors.surface }]}>
+                            <Zap size={14} color={isDark ? colors.primary : "#523B13"} fill={isDark ? colors.primary : "#523B13"} />
                         </View>
                     </View>
 
-                    <View style={[styles.inputContainer, styles.inputInactive, { marginBottom: SPACING.xl }]}>
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, marginBottom: spacing.xl }]}>
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Posting Location"
-                            placeholderTextColor="#A1A1AA"
+                            placeholderTextColor={colors.textSecondary}
                             value={postingLoc}
                             onChangeText={setPostingLoc}
                             editable={!loading}
@@ -89,15 +93,15 @@ const CompleteProfilePage = ({ navigation }) => {
                     </View>
 
                     <TouchableOpacity 
-                        style={[styles.button, loading && styles.buttonDisabled]} 
+                        style={[styles.button, { backgroundColor: colors.primary }, loading && styles.buttonDisabled]} 
                         onPress={handleComplete}
                         disabled={loading}
                         activeOpacity={0.8}
                     >
                         {loading ? (
-                            <ActivityIndicator color={COLORS.white} />
+                            <ActivityIndicator color={colors.white} />
                         ) : (
-                            <Text style={styles.buttonText}>Finish Setup</Text>
+                            <Text style={[styles.buttonText, { color: colors.white }]}>Finish Setup</Text>
                         )}
                     </TouchableOpacity>
                 </View>
@@ -109,7 +113,6 @@ const CompleteProfilePage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.white,
     },
     scrollContent: {
         flexGrow: 1,
@@ -119,17 +122,15 @@ const styles = StyleSheet.create({
     },
     header: {
         alignItems: 'flex-start',
-        marginBottom: SPACING.xl,
     },
     logoImage: {
         width: 80,
         height: 80,
-        marginBottom: SPACING.md,
+        marginBottom: 16,
     },
     welcomeText: {
         fontSize: 34,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -1,
         lineHeight: 40,
         marginBottom: 20,
@@ -140,7 +141,6 @@ const styles = StyleSheet.create({
     },
     inlineText: {
         fontSize: 15,
-        color: '#A1A1AA',
         fontWeight: '500',
     },
     formSection: {
@@ -154,33 +154,21 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         height: 64,
     },
-    inputActive: {
-        backgroundColor: '#FDE68A',
-    },
-    inputInactive: {
-        backgroundColor: '#F4F4F5',
-    },
     input: {
         flex: 1,
         height: 64,
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '600',
-    },
-    inputTextActive: {
-        color: '#523B13',
     },
     badge: {
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
         marginLeft: 10,
     },
     button: {
-        backgroundColor: '#0F172A', // Deep Indigo
         height: 64,
         borderRadius: 100,
         flexDirection: 'row',
@@ -192,7 +180,6 @@ const styles = StyleSheet.create({
         opacity: 0.7,
     },
     buttonText: {
-        color: COLORS.white,
         fontSize: 18,
         fontWeight: '700',
     },

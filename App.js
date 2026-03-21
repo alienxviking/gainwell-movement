@@ -6,6 +6,7 @@ import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { MovementProvider } from './src/context/MovementContext';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import LandingPage from './src/pages/LandingPage';
 import LoginPage from './src/pages/LoginPage';
 import RegisterPage from './src/pages/RegisterPage';
@@ -25,11 +26,12 @@ const Stack = createStackNavigator();
 
 const Navigation = () => {
   const { user, loading } = useAuth();
-
+  const { colors } = useTheme();
+ 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -38,17 +40,17 @@ const Navigation = () => {
     <Stack.Navigator
       screenOptions={{
         headerStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: colors.surface,
           elevation: 0,
           shadowOpacity: 0,
           borderBottomWidth: 1,
-          borderBottomColor: COLORS.border,
+          borderBottomColor: colors.border,
         },
-        headerTintColor: COLORS.primary,
+        headerTintColor: colors.primary,
         headerTitleStyle: {
           fontWeight: '800',
         },
-        cardStyle: { backgroundColor: COLORS.background },
+        cardStyle: { backgroundColor: colors.background },
         cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
       }}
     >
@@ -124,19 +126,30 @@ const Navigation = () => {
   );
 };
 
+const Main = () => {
+  const { isDark } = useTheme();
+  return (
+    <>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <NavigationContainer>
+        <Navigation />
+        <CustomAlert />
+      </NavigationContainer>
+    </>
+  );
+};
+
 export default function App() {
   return (
-    <AuthProvider>
-      <MovementProvider>
-        <SafeAreaProvider>
-          <StatusBar style="light" />
-          <NavigationContainer>
-            <Navigation />
-            <CustomAlert />
-          </NavigationContainer>
-        </SafeAreaProvider>
-      </MovementProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <MovementProvider>
+          <SafeAreaProvider>
+            <Main />
+          </SafeAreaProvider>
+        </MovementProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
@@ -145,6 +158,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
   },
 });

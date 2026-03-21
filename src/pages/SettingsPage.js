@@ -9,8 +9,8 @@ import {
     Switch,
     Alert
 } from 'react-native';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
     ArrowLeft,
     Bell,
@@ -23,6 +23,7 @@ import {
 
 const SettingsPage = ({ navigation }) => {
     const { logout } = useAuth();
+    const { colors, spacing, shadows, isDark } = useTheme();
     
     // UI State for toggles
     const [pushEnabled, setPushEnabled] = useState(true);
@@ -43,7 +44,7 @@ const SettingsPage = ({ navigation }) => {
                 <View style={[styles.iconWrapper, { backgroundColor: iconBg }]}>
                     <Icon size={18} color={iconColor} />
                 </View>
-                <Text style={styles.rowLabel}>{label}</Text>
+                <Text style={[styles.rowLabel, { color: colors.text }]}>{label}</Text>
             </View>
             <Switch
                 trackColor={{ false: '#E4E4E7', true: '#B9A2D8' }} // Lilac track when on
@@ -61,36 +62,36 @@ const SettingsPage = ({ navigation }) => {
                 <View style={[styles.iconWrapper, { backgroundColor: iconBg }]}>
                     <Icon size={18} color={iconColor} />
                 </View>
-                <Text style={[styles.rowLabel, danger && { color: COLORS.error }]}>{label}</Text>
+                <Text style={[styles.rowLabel, { color: danger ? colors.error : colors.text }]}>{label}</Text>
             </View>
         </TouchableOpacity>
     );
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.topBar}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtnWrapper}>
-                    <ArrowLeft size={20} color={COLORS.primary} strokeWidth={2.5} />
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={[styles.topBar, { paddingHorizontal: spacing.lg, paddingBottom: spacing.md }]}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtnWrapper, { backgroundColor: colors.surface, ...shadows.light }]}>
+                    <ArrowLeft size={20} color={colors.primary} strokeWidth={2.5} />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Settings</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>Settings</Text>
                 <View style={{ width: 44 }} />
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing.lg }]} showsVerticalScrollIndicator={false}>
                 
                 {/* Notifications Module */}
-                <Text style={styles.sectionHeader}>Notifications</Text>
-                <View style={styles.cardGroup}>
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary, marginTop: spacing.xl, marginBottom: spacing.sm }]}>Notifications</Text>
+                <View style={[styles.cardGroup, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <SettingRow 
                         icon={Bell} label="Push Notifications" value={pushEnabled} onToggle={setPushEnabled}
                         iconColor="#3B82F6" iconBg="#DBEAFE"
                     />
-                    <View style={styles.divider} />
+                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
                     <SettingRow 
                         icon={Volume2} label="Notification Sounds" value={soundsEnabled} onToggle={setSoundsEnabled}
                         iconColor="#F59E0B" iconBg="#FEF3C7"
                     />
-                    <View style={styles.divider} />
+                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
                     <SettingRow 
                         icon={Mail} label="Email Updates" value={emailEnabled} onToggle={setEmailEnabled}
                         iconColor="#10B981" iconBg="#D1FAE5"
@@ -98,8 +99,8 @@ const SettingsPage = ({ navigation }) => {
                 </View>
 
                 {/* Preferences Module */}
-                <Text style={styles.sectionHeader}>Preferences</Text>
-                <View style={styles.cardGroup}>
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary, marginTop: spacing.xl, marginBottom: spacing.sm }]}>Preferences</Text>
+                <View style={[styles.cardGroup, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <SettingRow 
                         icon={Moon} label="Dark Theme (Preview)" value={darkMode} onToggle={setDarkMode}
                         iconColor="#8B5CF6" iconBg="#EDE9FE" // Deep purple / light purple
@@ -107,13 +108,13 @@ const SettingsPage = ({ navigation }) => {
                 </View>
 
                 {/* Account Module */}
-                <Text style={styles.sectionHeader}>Account</Text>
-                <View style={styles.cardGroup}>
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary, marginTop: spacing.xl, marginBottom: spacing.sm }]}>Account</Text>
+                <View style={[styles.cardGroup, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <ActionRow 
                         icon={Lock} label="Change Password" onPress={() => console.log('Change pw')}
                         iconColor="#64748B" iconBg="#F1F5F9"
                     />
-                    <View style={styles.divider} />
+                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
                     <ActionRow 
                         icon={LogOut} label="Log Out" onPress={handleLogout} danger
                         iconColor="#EF4444" iconBg="#FEE2E2"
@@ -130,48 +131,36 @@ const SettingsPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FAFAFA', // Soft off-white
     },
     topBar: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: SPACING.lg,
         paddingTop: 40,
-        paddingBottom: SPACING.md,
     },
     backBtnWrapper: {
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.light,
     },
     headerTitle: {
         fontSize: 20,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -0.5,
     },
     scrollContent: {
-        paddingHorizontal: SPACING.lg,
         paddingBottom: 60,
     },
     sectionHeader: {
         fontSize: 16,
         fontWeight: '800',
-        color: COLORS.textSecondary,
-        marginTop: SPACING.xl,
-        marginBottom: SPACING.sm,
         marginLeft: 4,
     },
     cardGroup: {
-        backgroundColor: COLORS.white,
         borderRadius: 24, // Highly rounded
         paddingVertical: 8,
-        ...SHADOWS.light,
         elevation: 2,
     },
     settingRow: {
@@ -179,7 +168,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingVertical: 12,
-        paddingHorizontal: SPACING.md,
+        paddingHorizontal: 16,
     },
     leftGroup: {
         flexDirection: 'row',

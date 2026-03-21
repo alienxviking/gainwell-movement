@@ -12,8 +12,8 @@ import {
     Alert
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useMovements } from '../context/MovementContext';
 import {
     Calendar,
@@ -31,6 +31,7 @@ import {
 
 const MovementFormPage = ({ navigation }) => {
     const { user } = useAuth();
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     const { addMovement } = useMovements();
     const [visitDate, setVisitDate] = useState(new Date());
     const [followUpDate, setFollowUpDate] = useState(new Date());
@@ -140,12 +141,15 @@ const MovementFormPage = ({ navigation }) => {
     };
 
     return (
-        <View style={styles.container}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
-                    <ArrowLeft color={COLORS.text} size={24} />
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={[styles.header, { 
+                paddingTop: 50,
+                backgroundColor: colors.background
+            }]}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { backgroundColor: colors.surface, ...shadows.light }]} activeOpacity={0.7}>
+                    <ArrowLeft color={colors.text} size={24} />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>New Movement</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>New Movement</Text>
                 <View style={{ width: 44 }} />
             </View>
 
@@ -156,17 +160,17 @@ const MovementFormPage = ({ navigation }) => {
                 <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                     
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Visit Details</Text>
+                        <Text style={[styles.sectionTitle, { color: colors.text }]}>Visit Details</Text>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Engineer Visit Date</Text>
+                            <Text style={[styles.label, { color: colors.textSecondary }]}>Engineer Visit Date</Text>
                             <TouchableOpacity
-                                style={styles.inputWrapper}
+                                style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}
                                 onPress={() => setShowVisitPicker(true)}
                                 activeOpacity={0.7}
                             >
-                                <Calendar size={20} color={COLORS.textSecondary} style={styles.icon} />
-                                <Text style={styles.dateDisplay}>{visitDate.toLocaleDateString()}</Text>
+                                <Calendar size={20} color={colors.textSecondary} style={styles.icon} />
+                                <Text style={[styles.dateDisplay, { color: colors.text }]}>{visitDate.toLocaleDateString()}</Text>
                             </TouchableOpacity>
                             {showVisitPicker && (
                                 <DateTimePicker
@@ -179,43 +183,43 @@ const MovementFormPage = ({ navigation }) => {
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>Customer Name</Text>
-                            <View style={styles.inputWrapper}>
-                                <Users size={20} color={COLORS.textSecondary} style={styles.icon} />
+                            <Text style={[styles.label, { color: colors.textSecondary }]}>Customer Name</Text>
+                            <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
+                                <Users size={20} color={colors.textSecondary} style={styles.icon} />
                                 <TextInput
-                                    style={styles.input}
+                                    style={[styles.input, { color: colors.text }]}
                                     value={formData.customerName}
                                     onChangeText={(text) => setFormData({ ...formData, customerName: text })}
                                     placeholder="Enter customer name"
-                                    placeholderTextColor={COLORS.textSecondary}
+                                    placeholderTextColor={colors.textSecondary}
                                 />
                             </View>
                         </View>
 
                         <View style={styles.row}>
-                            <View style={[styles.inputGroup, { flex: 1, marginRight: SPACING.sm }]}>
-                                <Text style={styles.label}>Person Met</Text>
-                                <View style={styles.inputWrapper}>
-                                    <User size={20} color={COLORS.textSecondary} style={styles.icon} />
+                            <View style={[styles.inputGroup, { flex: 1, marginRight: spacing.sm }]}>
+                                <Text style={[styles.label, { color: colors.textSecondary }]}>Person Met</Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground, paddingHorizontal: 16 }]}>
+                                    <User size={20} color={colors.textSecondary} style={styles.icon} />
                                     <TextInput
-                                        style={styles.input}
+                                        style={[styles.input, { color: colors.text }]}
                                         value={formData.personMetName}
                                         onChangeText={(text) => setFormData({ ...formData, personMetName: text })}
                                         placeholder="Name"
-                                        placeholderTextColor={COLORS.textSecondary}
+                                        placeholderTextColor={colors.textSecondary}
                                     />
                                 </View>
                             </View>
-                            <View style={[styles.inputGroup, { flex: 1, marginLeft: SPACING.sm }]}>
-                                <Text style={styles.label}>Contact</Text>
-                                <View style={styles.inputWrapper}>
-                                    <Phone size={20} color={COLORS.textSecondary} style={styles.icon} />
+                            <View style={[styles.inputGroup, { flex: 1, marginLeft: spacing.sm }]}>
+                                <Text style={[styles.label, { color: colors.textSecondary }]}>Contact</Text>
+                                <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground, paddingHorizontal: 16 }]}>
+                                    <Phone size={20} color={colors.textSecondary} style={styles.icon} />
                                     <TextInput
-                                        style={styles.input}
+                                        style={[styles.input, { color: colors.text }]}
                                         value={formData.personMetPhone}
                                         onChangeText={(text) => setFormData({ ...formData, personMetPhone: text })}
                                         placeholder="Number"
-                                        placeholderTextColor={COLORS.textSecondary}
+                                        placeholderTextColor={colors.textSecondary}
                                         keyboardType="phone-pad"
                                     />
                                 </View>
@@ -228,89 +232,93 @@ const MovementFormPage = ({ navigation }) => {
                             activeOpacity={0.7}
                         >
                             {formData.pssrRequired ? (
-                                <CheckSquare size={24} color={COLORS.secondary} strokeWidth={2.5} />
+                                <CheckSquare size={24} color={colors.secondary} strokeWidth={2.5} />
                             ) : (
-                                <Square size={24} color={COLORS.textSecondary} strokeWidth={2} />
+                                <Square size={24} color={colors.textSecondary} strokeWidth={2} />
                             )}
-                            <Text style={styles.checkboxLabel}>PSSR Support Required?</Text>
+                            <Text style={[styles.checkboxLabel, { color: colors.text }]}>PSSR Support Required?</Text>
                         </TouchableOpacity>
                     </View>
 
                     <View style={styles.section}>
                         <View style={styles.sectionHeaderFlex}>
-                            <Text style={styles.sectionTitle}>Discussion Points</Text>
-                            <TouchableOpacity onPress={addDiscussionPoint} style={styles.addButton} activeOpacity={0.7}>
-                                <Plus size={16} color={COLORS.primary} />
-                                <Text style={styles.addButtonText}>Add Point</Text>
+                            <Text style={[styles.sectionTitle, { color: colors.text }]}>Discussion Points</Text>
+                            <TouchableOpacity onPress={addDiscussionPoint} style={[styles.addButton, { backgroundColor: colors.inputBackground }]} activeOpacity={0.7}>
+                                <Plus size={16} color={colors.primary} />
+                                <Text style={[styles.addButtonText, { color: colors.primary }]}>Add Point</Text>
                             </TouchableOpacity>
                         </View>
 
                         {formData.discussionPoints.map((point, index) => (
-                            <View key={index} style={styles.pointWrapper}>
-                                <MessageSquare size={20} color={COLORS.textSecondary} style={styles.icon} />
+                            <View key={index} style={[styles.pointWrapper, { backgroundColor: colors.inputBackground }]}>
+                                <MessageSquare size={20} color={colors.textSecondary} style={styles.icon} />
                                 <TextInput
-                                    style={[styles.input, styles.textArea]}
+                                    style={[styles.input, styles.textArea, { color: colors.text }]}
                                     value={point}
                                     onChangeText={(text) => updateDiscussionPoint(text, index)}
                                     placeholder={`Discussion Point ${index + 1}`}
-                                    placeholderTextColor={COLORS.textSecondary}
+                                    placeholderTextColor={colors.textSecondary}
                                     multiline
                                 />
                                 <TouchableOpacity onPress={() => removeDiscussionPoint(index)} style={styles.removeBtn}>
-                                    <Trash2 size={20} color={COLORS.error} />
+                                    <Trash2 size={20} color={colors.error} />
                                 </TouchableOpacity>
                             </View>
                         ))}
                     </View>
 
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Action Plan</Text>
-
+                        <Text style={[styles.sectionTitle, { color: colors.text }]}>Action Plan</Text>
+ 
                         {formData.actionPlans.map((item) => (
                             <TouchableOpacity
                                 key={item.id}
-                                style={styles.actionItem}
+                                style={[styles.actionItem, { backgroundColor: colors.inputBackground }]}
                                 onPress={() => toggleActionItem(item.id)}
                                 activeOpacity={0.7}
                             >
                                 {item.completed ? (
-                                    <CheckSquare size={24} color={COLORS.success} strokeWidth={2.5} />
+                                    <CheckSquare size={24} color={colors.success} strokeWidth={2.5} />
                                 ) : (
-                                    <Square size={24} color="#A1A1AA" strokeWidth={2} />
+                                    <Square size={24} color={isDark ? colors.textSecondary : "#A1A1AA"} strokeWidth={2} />
                                 )}
-                                <Text style={[styles.actionText, item.completed && styles.actionTextCompleted]}>
+                                <Text style={[
+                                    styles.actionText, 
+                                    { color: colors.text },
+                                    item.completed && { textDecorationLine: 'line-through', color: colors.textSecondary }
+                                ]}>
                                     {item.task}
                                 </Text>
                                 <TouchableOpacity onPress={() => removeActionItem(item.id)} style={styles.removeBtn}>
-                                    <Trash2 size={20} color={COLORS.error} />
+                                    <Trash2 size={20} color={colors.error} />
                                 </TouchableOpacity>
                             </TouchableOpacity>
                         ))}
 
                         <View style={styles.addActionWrapper}>
                             <TextInput
-                                style={styles.addInput}
+                                style={[styles.addInput, { backgroundColor: colors.inputBackground, color: colors.text }]}
                                 value={newActionItem}
                                 onChangeText={setNewActionItem}
                                 placeholder="Add new actionable task..."
-                                placeholderTextColor={COLORS.textSecondary}
+                                placeholderTextColor={colors.textSecondary}
                             />
-                            <TouchableOpacity onPress={addActionItem} style={styles.smallAddBtn} activeOpacity={0.8}>
-                                <Plus size={24} color="#18181B" strokeWidth={2.5} />
+                            <TouchableOpacity onPress={addActionItem} style={[styles.smallAddBtn, { backgroundColor: colors.inputBackground }]} activeOpacity={0.8}>
+                                <Plus size={24} color={colors.text} strokeWidth={2.5} />
                             </TouchableOpacity>
                         </View>
                     </View>
-
-                    <View style={[styles.section, { marginBottom: SPACING.md }]}>
+ 
+                    <View style={[styles.section, { marginBottom: spacing.md }]}>
                         <View style={[styles.inputGroup, { marginBottom: 0 }]}>
-                            <Text style={styles.label}>Tentative Follow-up Date</Text>
+                            <Text style={[styles.label, { color: colors.textSecondary }]}>Tentative Follow-up Date</Text>
                             <TouchableOpacity
-                                style={styles.inputWrapper}
+                                style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}
                                 onPress={() => setShowFollowPicker(true)}
                                 activeOpacity={0.7}
                             >
-                                <Calendar size={20} color={COLORS.textSecondary} style={styles.icon} />
-                                <Text style={styles.dateDisplay}>{followUpDate.toLocaleDateString()}</Text>
+                                <Calendar size={20} color={colors.textSecondary} style={styles.icon} />
+                                <Text style={[styles.dateDisplay, { color: colors.text }]}>{followUpDate.toLocaleDateString()}</Text>
                             </TouchableOpacity>
                             {showFollowPicker && (
                                 <DateTimePicker
@@ -323,9 +331,9 @@ const MovementFormPage = ({ navigation }) => {
                         </View>
                     </View>
 
-                    <TouchableOpacity style={styles.saveButton} onPress={handleSave} activeOpacity={0.8}>
-                        <Save size={20} color={COLORS.white} />
-                        <Text style={styles.saveButtonText}>Save Movement Entry</Text>
+                    <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary, ...shadows.medium }]} onPress={handleSave} activeOpacity={0.8}>
+                        <Save size={20} color={colors.white} />
+                        <Text style={[styles.saveButtonText, { color: colors.white }]}>Save Movement Entry</Text>
                     </TouchableOpacity>
 
                 </ScrollView>
@@ -337,78 +345,69 @@ const MovementFormPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.white,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: SPACING.lg,
+        paddingHorizontal: 24,
         paddingTop: 50,
-        paddingBottom: SPACING.lg,
-        backgroundColor: COLORS.white,
+        paddingBottom: 24,
     },
     backButton: {
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.light,
     },
     headerTitle: {
         fontSize: 22,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -0.5,
     },
     scrollContent: {
         flexGrow: 1,
-        paddingHorizontal: SPACING.lg,
+        paddingHorizontal: 24,
         paddingBottom: 80,
     },
     section: {
-        marginBottom: SPACING.xl,
+        marginBottom: 32,
     },
     sectionHeaderFlex: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: SPACING.md,
+        marginBottom: 16,
     },
     sectionTitle: {
         fontSize: 22,
         fontWeight: '900',
-        color: '#18181B',
-        marginBottom: SPACING.md,
+        marginBottom: 16,
     },
     checkboxRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: SPACING.sm,
+        marginTop: 8,
         paddingVertical: 12,
         gap: 12,
     },
     checkboxLabel: {
         fontSize: 15,
         fontWeight: '600',
-        color: COLORS.text,
     },
     inputGroup: {
-        marginBottom: SPACING.md,
+        marginBottom: 16,
     },
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: COLORS.textSecondary,
         marginBottom: 8,
     },
     inputWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F4F4F5',
-        borderRadius: 100, // Pill
+        borderRadius: 100, 
         paddingHorizontal: 24,
         height: 64,
     },
@@ -419,13 +418,11 @@ const styles = StyleSheet.create({
         flex: 1,
         height: 64,
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '600',
     },
     dateDisplay: {
         flex: 1,
         fontSize: 15,
-        color: COLORS.text,
         fontWeight: '500',
     },
     row: {
@@ -434,24 +431,21 @@ const styles = StyleSheet.create({
     addButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.inputBackground,
         paddingHorizontal: 12,
         paddingVertical: 8,
-        borderRadius: SIZES.radiusLg,
+        borderRadius: 100,
         gap: 6,
     },
     addButtonText: {
         fontSize: 13,
         fontWeight: '700',
-        color: COLORS.primary,
     },
     pointWrapper: {
         flexDirection: 'row',
-        alignItems: 'center', // Now beautifully centered vertically alongside the input
-        backgroundColor: '#F4F4F5',
-        borderRadius: 24, // softer rounding for multiline
-        paddingHorizontal: SPACING.lg,
-        marginBottom: SPACING.md,
+        alignItems: 'center', 
+        borderRadius: 24, 
+        paddingHorizontal: 24,
+        marginBottom: 16,
     },
     textArea: {
         height: 'auto',
@@ -466,61 +460,52 @@ const styles = StyleSheet.create({
     actionItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F4F4F5',
-        borderRadius: 24, // Matches discussion point bubbles
-        paddingHorizontal: SPACING.lg,
-        minHeight: 60, // Matches minHeight of discussion input
-        marginBottom: SPACING.md,
+        borderRadius: 24, 
+        paddingHorizontal: 24,
+        minHeight: 60, 
+        marginBottom: 16,
     },
     actionText: {
         flex: 1,
         fontSize: 16,
-        color: '#18181B', // Exact match
-        marginLeft: 10,  // Exact match to icon margin
-        fontWeight: '600', // Exact match
+        marginLeft: 10,  
+        fontWeight: '600', 
         lineHeight: 24,
     },
     actionTextCompleted: {
         textDecorationLine: 'line-through',
-        color: '#A1A1AA', // Premium gray
     },
     addActionWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: SPACING.sm,
-        gap: 12, // Space between input and button
+        marginTop: 8,
+        gap: 12, 
     },
     addInput: {
         flex: 1,
         height: 64,
-        backgroundColor: '#F4F4F5',
-        borderRadius: 100, // Pill
+        borderRadius: 100, 
         paddingHorizontal: 24,
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '600',
     },
     smallAddBtn: {
-        backgroundColor: '#F4F4F5', // Minimalistic grey
         height: 64,
         width: 64,
-        borderRadius: 32, // Perfect circle
+        borderRadius: 32, 
         justifyContent: 'center',
         alignItems: 'center',
     },
     saveButton: {
-        backgroundColor: '#0F172A', // Deep Indigo
         flexDirection: 'row',
         height: 64,
-        borderRadius: 100, // Pill
+        borderRadius: 100, 
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: SPACING.sm, // Drastically reduced margin
+        marginTop: 8, 
         gap: 10,
-        ...SHADOWS.medium,
     },
     saveButtonText: {
-        color: COLORS.white,
         fontSize: 18,
         fontWeight: '700',
     },

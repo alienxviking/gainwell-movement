@@ -1,12 +1,21 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { COLORS, SIZES, SHADOWS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { BlurView } from 'expo-blur';
 
 const GlassCard = ({ children, style, intensity = 60, tint = 'light' }) => {
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     return (
-        <View style={[styles.container, style]}>
-            <BlurView intensity={intensity} tint={tint} style={styles.blur}>
+        <View style={[
+            styles.container, 
+            { 
+                backgroundColor: colors.glass || 'rgba(255, 255, 255, 0.2)',
+                borderRadius: sizes.radiusLg,
+                ...shadows.medium
+            },
+            style
+        ]}>
+            <BlurView intensity={intensity} tint={isDark ? 'dark' : tint} style={[styles.blur, { padding: spacing.md }]}>
                 {children}
             </BlurView>
         </View>
@@ -15,15 +24,11 @@ const GlassCard = ({ children, style, intensity = 60, tint = 'light' }) => {
 
 const styles = StyleSheet.create({
     container: {
-        borderRadius: SIZES.radiusLg,
         overflow: 'hidden',
-        backgroundColor: COLORS.glass,
         borderWidth: 1,
         borderColor: 'rgba(255, 255, 255, 0.4)',
-        ...SHADOWS.medium,
     },
     blur: {
-        padding: SIZES.padding,
         width: '100%',
     },
 });

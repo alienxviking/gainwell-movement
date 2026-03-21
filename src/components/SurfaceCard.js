@@ -1,10 +1,21 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { COLORS, SIZES, SHADOWS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 const SurfaceCard = ({ children, style }) => {
+    const { colors, spacing, shadows, sizes } = useTheme();
     return (
-        <View style={[styles.container, style]}>
+        <View style={[
+            styles.container, 
+            { 
+                backgroundColor: colors.surface, 
+                borderColor: colors.border,
+                borderRadius: sizes.radiusLg,
+                padding: spacing.md,
+                ...shadows.light
+            },
+            style
+        ]}>
             {children}
         </View>
     );
@@ -12,12 +23,7 @@ const SurfaceCard = ({ children, style }) => {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: COLORS.surface,
-        borderRadius: SIZES.radiusLg,
-        padding: SIZES.padding,
         borderWidth: 1,
-        borderColor: COLORS.border,
-        ...SHADOWS.light,
     },
 });
 

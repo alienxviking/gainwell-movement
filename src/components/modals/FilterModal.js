@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, StyleSheet } from 'react-native';
-import { COLORS, SIZES } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 const FilterModal = ({
     visible,
@@ -12,6 +12,7 @@ const FilterModal = ({
     YEARS,
     MONTHS
 }) => {
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     return (
         <Modal
             animationType="slide"
@@ -24,45 +25,61 @@ const FilterModal = ({
                 activeOpacity={1}
                 onPress={onClose}
             >
-                <View style={styles.filterModalContent}>
-                    <Text style={styles.modalTitle}>Select Period</Text>
+                <View style={[styles.filterModalContent, { backgroundColor: colors.surface, padding: spacing.lg }]}>
+                    <Text style={[styles.modalTitle, { color: colors.text }]}>Select Period</Text>
 
-                    <Text style={styles.filterLabel}>Year</Text>
+                    <Text style={[styles.filterLabel, { color: colors.textSecondary }]}>Year</Text>
                     <View style={styles.pickerRow}>
                         {YEARS.map(y => (
                             <TouchableOpacity
                                 key={y}
-                                style={[styles.pickerItem, filterYear === y && styles.pickerItemActive]}
+                                style={[
+                                    styles.pickerItem, 
+                                    { borderColor: colors.border, backgroundColor: colors.surface },
+                                    filterYear === y && { backgroundColor: colors.primary, borderColor: colors.primary }
+                                ]}
                                 onPress={() => setFilterYear(y)}
                             >
-                                <Text style={[styles.pickerText, filterYear === y && styles.pickerTextActive]}>{y}</Text>
+                                <Text style={[
+                                    styles.pickerText, 
+                                    { color: colors.textSecondary },
+                                    filterYear === y && { color: colors.white }
+                                ]}>{y}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
 
-                    <Text style={styles.filterLabel}>Month</Text>
+                    <Text style={[styles.filterLabel, { color: colors.textSecondary }]}>Month</Text>
                     <ScrollView style={styles.monthScroll} showsVerticalScrollIndicator={false}>
                         <View style={styles.monthGrid}>
                             {MONTHS.map(m => (
                                 <TouchableOpacity
                                     key={m}
-                                    style={[styles.monthItem, filterMonth === m && styles.monthItemActive]}
+                                    style={[
+                                        styles.monthItem, 
+                                        { borderColor: colors.border, backgroundColor: colors.surface },
+                                        filterMonth === m && { backgroundColor: colors.primary, borderColor: colors.primary }
+                                    ]}
                                     onPress={() => {
                                         setFilterMonth(m);
                                         onClose();
                                     }}
                                 >
-                                    <Text style={[styles.monthText, filterMonth === m && styles.monthTextActive]}>{m}</Text>
+                                    <Text style={[
+                                        styles.monthText, 
+                                        { color: colors.textSecondary },
+                                        filterMonth === m && { color: colors.white, fontWeight: '600' }
+                                    ]}>{m}</Text>
                                 </TouchableOpacity>
                             ))}
                         </View>
                     </ScrollView>
-
+ 
                     <TouchableOpacity
-                        style={styles.applyBtn}
+                        style={[styles.applyBtn, { backgroundColor: colors.primary }]}
                         onPress={onClose}
                     >
-                        <Text style={styles.applyBtnText}>Apply Filter</Text>
+                        <Text style={[styles.applyBtnText, { color: colors.white }]}>Apply Filter</Text>
                     </TouchableOpacity>
                 </View>
             </TouchableOpacity>
@@ -77,22 +94,18 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     filterModalContent: {
-        backgroundColor: COLORS.white,
         borderTopLeftRadius: 32,
         borderTopRightRadius: 32,
-        padding: SIZES.padding,
         maxHeight: '80%',
     },
     modalTitle: {
         fontSize: 20,
         fontWeight: '800',
-        color: COLORS.text,
         marginBottom: 20,
     },
     filterLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: COLORS.textSecondary,
         marginBottom: 10,
         textTransform: 'uppercase',
     },
@@ -107,19 +120,13 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         borderRadius: 100, // Perfect pill
         borderWidth: 1,
-        borderColor: COLORS.border,
-        backgroundColor: COLORS.white,
     },
     pickerItemActive: {
-        backgroundColor: COLORS.primary,
-        borderColor: COLORS.primary,
     },
     pickerText: {
-        color: COLORS.textSecondary,
         fontWeight: '600',
     },
     pickerTextActive: {
-        color: COLORS.white,
     },
     monthScroll: {
         maxHeight: 250,
@@ -137,30 +144,22 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 100, // Perfect pill
         borderWidth: 1,
-        borderColor: COLORS.border,
-        backgroundColor: COLORS.white,
     },
     monthItemActive: {
-        backgroundColor: COLORS.primary,
-        borderColor: COLORS.primary,
     },
     monthText: {
-        color: COLORS.textSecondary,
         fontWeight: '500',
         fontSize: 13,
     },
     monthTextActive: {
-        color: COLORS.white,
         fontWeight: '600',
     },
     applyBtn: {
-        backgroundColor: COLORS.primary,
         paddingVertical: 15,
         borderRadius: 100, // Perfect pill
         alignItems: 'center',
     },
     applyBtnText: {
-        color: COLORS.white,
         fontSize: 16,
         fontWeight: '700',
     },

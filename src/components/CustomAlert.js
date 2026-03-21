@@ -1,10 +1,11 @@
 import React, { useState, useImperativeHandle, forwardRef, createRef } from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet, Animated } from 'react-native';
-import { COLORS, SHADOWS, SIZES, SPACING } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 export const alertRef = createRef();
 
 export const CustomAlert = () => {
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     const [visible, setVisible] = useState(false);
     const [title, setTitle] = useState('');
     const [message, setMessage] = useState('');
@@ -32,9 +33,9 @@ export const CustomAlert = () => {
     return (
         <Modal transparent animationType="fade" visible={visible}>
             <View style={styles.overlay}>
-                <View style={styles.alertBox}>
-                    {title ? <Text style={styles.title}>{title}</Text> : null}
-                    {message ? <Text style={styles.message}>{message}</Text> : null}
+                <View style={[styles.alertBox, { backgroundColor: colors.surface, ...shadows.premium }]}>
+                    {title ? <Text style={[styles.title, { color: colors.text }]}>{title}</Text> : null}
+                    {message ? <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text> : null}
                     
                     <View style={styles.buttonContainer}>
                         {buttons.map((btn, index) => {
@@ -46,8 +47,8 @@ export const CustomAlert = () => {
                                     key={index} 
                                     style={[
                                         styles.button, 
-                                        isCancel ? styles.buttonCancel : styles.buttonPrimary,
-                                        isDestructive && styles.buttonDestructive,
+                                        isCancel ? { backgroundColor: colors.inputBackground } : { backgroundColor: colors.primary },
+                                        isDestructive && { backgroundColor: '#DC2626' },
                                         buttons.length > 1 && { flex: 1 } // Stretch evenly if side by side
                                     ]}
                                     onPress={() => {
@@ -58,8 +59,8 @@ export const CustomAlert = () => {
                                 >
                                     <Text style={[
                                         styles.buttonText,
-                                        isCancel ? styles.textCancel : styles.textPrimary,
-                                        isDestructive && styles.textDestructive
+                                        isCancel ? { color: colors.textSecondary } : { color: colors.white },
+                                        isDestructive && { color: colors.white }
                                     ]}>
                                         {btn.text || 'OK'}
                                     </Text>
@@ -85,26 +86,21 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(0,0,0,0.5)',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: SPACING.xl,
     },
     alertBox: {
         width: '100%',
         maxWidth: 340,
-        backgroundColor: COLORS.white,
         borderRadius: 24, // Premium squircle
         padding: 24,
-        ...SHADOWS.premium,
     },
     title: {
         fontSize: 20,
         fontWeight: '800',
-        color: COLORS.text,
         marginBottom: 8,
         textAlign: 'center',
     },
     message: {
         fontSize: 15,
-        color: COLORS.textSecondary,
         textAlign: 'center',
         marginBottom: 24,
         lineHeight: 22,
@@ -123,10 +119,8 @@ const styles = StyleSheet.create({
         minWidth: 100,
     },
     buttonPrimary: {
-        backgroundColor: COLORS.primary, // Deep Indigo (#0F172A)
     },
     buttonCancel: {
-        backgroundColor: COLORS.inputBackground, // Soft Gray
     },
     buttonDestructive: {
         backgroundColor: '#DC2626', // Clean vibrant Red
@@ -136,12 +130,9 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
     textPrimary: {
-        color: COLORS.white,
     },
     textCancel: {
-        color: COLORS.textSecondary,
     },
     textDestructive: {
-        color: COLORS.white,
     },
 });

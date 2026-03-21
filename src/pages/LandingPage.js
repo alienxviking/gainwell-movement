@@ -1,32 +1,58 @@
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
-import { COLORS, SHADOWS } from '../constants/theme';
-import { ShieldCheck, ArrowRight } from 'lucide-react-native';
+import React from 'react';
+import { useTheme } from '../context/ThemeContext';
+import { 
+    StyleSheet, 
+    View, 
+    Text, 
+    TouchableOpacity, 
+    Image, 
+    SafeAreaView,
+    Dimensions 
+} from 'react-native';
+
+const { width } = Dimensions.get('window');
 
 const LandingPage = ({ navigation }) => {
+    const { colors, spacing, shadows } = useTheme();
+    
     return (
-        <SafeAreaView style={styles.container}>
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                
-                <View style={styles.header}>
-                    <Text style={styles.welcomeText}>Gainwell,{"\n"}Movement.</Text>
-                    
-                    <View style={styles.inlineLinkRow}>
-                        <Text style={styles.inlineText}>A premium field engineer activity tracking solution</Text>
-                    </View>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={styles.topSection}>
+                <View style={[styles.logoContainer, { backgroundColor: colors.surface, ...shadows.premium }]}>
+                    <Image 
+                        source={require('../../assets/logo.png')} 
+                        style={styles.logo}
+                        resizeMode="contain"
+                    />
+                </View>
+                <Text style={[styles.brandName, { color: colors.text }]}>Gainwell</Text>
+                <Text style={[styles.tagName, { color: colors.textSecondary }]}>Asset Management System</Text>
+            </View>
+
+            <View style={styles.bottomSection}>
+                <View style={styles.textGroup}>
+                    <Text style={[styles.mainTitle, { color: colors.text }]}>Optimize Your{"\n"}Logistics Flow</Text>
+                    <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Track movements, manage inventory, and enhance efficiency with one powerful interface.</Text>
                 </View>
 
-                <View style={styles.formSection}>
+                <View style={styles.btnGroup}>
                     <TouchableOpacity 
-                        style={styles.button} 
+                        style={[styles.primaryBtn, { backgroundColor: colors.primary, ...shadows.premium }]} 
                         onPress={() => navigation.navigate('Login')}
                         activeOpacity={0.8}
                     >
-                        <Text style={styles.buttonText}>Get Started</Text>
-                        <ArrowRight size={20} color={COLORS.white} style={{ marginLeft: 10 }} />
+                        <Text style={[styles.primaryBtnText, { color: colors.white }]}>Get Started</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity 
+                        style={[styles.secondaryBtn, { borderColor: colors.border }]} 
+                        onPress={() => navigation.navigate('Register')}
+                        activeOpacity={0.6}
+                    >
+                        <Text style={[styles.secondaryBtnText, { color: colors.text }]}>Create Account</Text>
                     </TouchableOpacity>
                 </View>
-                
-            </ScrollView>
+            </View>
         </SafeAreaView>
     );
 };
@@ -34,49 +60,75 @@ const LandingPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.white,
     },
-    scrollContent: {
-        flexGrow: 1,
-        paddingHorizontal: 32,
-        justifyContent: 'center', // Vertically centers the whole form
-        paddingVertical: 60,
-    },
-    header: {
-        marginBottom: 60,
-    },
-    welcomeText: {
-        fontSize: 34,
-        fontWeight: '900',
-        color: '#18181B', // Almost black for stark contrast
-        letterSpacing: -1,
-        lineHeight: 40,
-        marginBottom: 20,
-    },
-    inlineLinkRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    inlineText: {
-        fontSize: 15,
-        color: '#A1A1AA', // Gray 400
-        fontWeight: '500',
-        lineHeight: 22,
-    },
-    formSection: {
-        width: '100%',
-    },
-    button: {
-        backgroundColor: '#0F172A', // Deep Indigo from Mockup
-        height: 64,
-        borderRadius: 100, // Perfect Pill
-        flexDirection: 'row',
+    topSection: {
+        flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.medium,
+        paddingTop: 40,
     },
-    buttonText: {
-        color: COLORS.white,
+    logoContainer: {
+        width: 100,
+        height: 100,
+        borderRadius: 30,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    logo: {
+        width: 60,
+        height: 60,
+    },
+    brandName: {
+        fontSize: 32,
+        fontWeight: '900',
+        letterSpacing: -1,
+    },
+    tagName: {
+        fontSize: 14,
+        fontWeight: '600',
+        marginTop: 4,
+    },
+    bottomSection: {
+        paddingHorizontal: 30,
+        paddingBottom: 60,
+    },
+    textGroup: {
+        marginBottom: 40,
+    },
+    mainTitle: {
+        fontSize: 40,
+        fontWeight: '900',
+        lineHeight: 46,
+        letterSpacing: -1.5,
+        marginBottom: 16,
+    },
+    subtitle: {
+        fontSize: 16,
+        lineHeight: 24,
+        fontWeight: '500',
+    },
+    btnGroup: {
+        gap: 16,
+    },
+    primaryBtn: {
+        height: 64,
+        borderRadius: 100,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    primaryBtnText: {
+        fontSize: 18,
+        fontWeight: '700',
+    },
+    secondaryBtn: {
+        height: 64,
+        borderRadius: 100,
+        borderWidth: 2,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    secondaryBtnText: {
         fontSize: 18,
         fontWeight: '700',
     },

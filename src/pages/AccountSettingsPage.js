@@ -12,8 +12,8 @@ import {
     Alert,
     ActivityIndicator
 } from 'react-native';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import {
     ArrowLeft,
     User,
@@ -25,6 +25,7 @@ import {
 
 const AccountSettingsPage = ({ navigation }) => {
     const insets = useSafeAreaInsets();
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     const { user, updateProfile } = useAuth();
     
     const [name, setName] = useState(user?.name || '');
@@ -50,77 +51,83 @@ const AccountSettingsPage = ({ navigation }) => {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40) }]}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtnWrapper}>
-                    <ArrowLeft size={20} color={COLORS.primary} strokeWidth={2.5} />
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+            <View style={[styles.topBar, { 
+                paddingTop: Math.max(insets.top + 10, 40),
+                backgroundColor: colors.background 
+            }]}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtnWrapper, { backgroundColor: colors.surface, ...shadows.light }]}>
+                    <ArrowLeft size={20} color={colors.primary} strokeWidth={2.5} />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Account Settings</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>Account Settings</Text>
                 <View style={{ width: 44 }} />
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing.lg }]} showsVerticalScrollIndicator={false}>
                 
-                <Text style={styles.sectionHeader}>Personal Information</Text>
-                <View style={styles.formCard}>
-                    <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Full Name</Text>
-                        <View style={styles.inputWrapper}>
-                            <User size={18} color={COLORS.textSecondary} />
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary, marginTop: spacing.xl }]}>Personal Information</Text>
+                <View style={[styles.formCard, { backgroundColor: colors.surface, borderRadius: sizes.radius, ...shadows.light }]}>
+                    <View style={[styles.inputGroup, { marginBottom: spacing.lg }]}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Full Name</Text>
+                        <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
+                            <User size={18} color={colors.textSecondary} />
                             <TextInput
-                                style={styles.input}
+                                style={[styles.input, { color: colors.text }]}
                                 value={name}
                                 onChangeText={setName}
                                 placeholder="Your Name"
+                                placeholderTextColor={colors.textSecondary}
                             />
                         </View>
                     </View>
 
-                    <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Contact Number</Text>
-                        <View style={styles.inputWrapper}>
-                            <Phone size={18} color={COLORS.textSecondary} />
+                    <View style={[styles.inputGroup, { marginBottom: spacing.lg }]}>
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Contact Number</Text>
+                        <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
+                            <Phone size={18} color={colors.textSecondary} />
                             <TextInput
-                                style={styles.input}
+                                style={[styles.input, { color: colors.text }]}
                                 value={number}
                                 onChangeText={setNumber}
                                 placeholder="Phone Number"
+                                placeholderTextColor={colors.textSecondary}
                                 keyboardType="phone-pad"
                             />
                         </View>
                     </View>
 
                     <View style={[styles.inputGroup, { marginBottom: 0 }]}>
-                        <Text style={styles.label}>Posting Location</Text>
-                        <View style={styles.inputWrapper}>
-                            <MapPin size={18} color={COLORS.textSecondary} />
+                        <Text style={[styles.label, { color: colors.textSecondary }]}>Posting Location</Text>
+                        <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
+                            <MapPin size={18} color={colors.textSecondary} />
                             <TextInput
-                                style={styles.input}
+                                style={[styles.input, { color: colors.text }]}
                                 value={postingLoc}
                                 onChangeText={setPostingLoc}
                                 placeholder="Location"
+                                placeholderTextColor={colors.textSecondary}
                             />
                         </View>
                     </View>
                 </View>
 
-                <TouchableOpacity style={styles.saveButton} onPress={handleSave} disabled={loading}>
+                <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary, ...shadows.medium }]} onPress={handleSave} disabled={loading}>
                     {loading ? <ActivityIndicator color="#fff" /> : (
                         <>
-                            <Save size={20} color={COLORS.white} />
-                            <Text style={styles.saveButtonText}>Save Changes</Text>
+                            <Save size={20} color={colors.white} />
+                            <Text style={[styles.saveButtonText, { color: colors.white }]}>Save Changes</Text>
                         </>
                     )}
                 </TouchableOpacity>
 
-                <Text style={styles.sectionHeader}>Security</Text>
-                <View style={[styles.formCard, { paddingVertical: SPACING.md }]}>
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Security</Text>
+                <View style={[styles.formCard, { backgroundColor: colors.surface, paddingVertical: spacing.md, ...shadows.light }]}>
                     <TouchableOpacity style={styles.pwdButton} onPress={() => CustomAlert.alert('Notice', 'Password change functionality coming soon.')}>
                         <View style={styles.pwdLeft}>
-                            <View style={styles.lockBg}>
+                            <View style={[styles.lockBg, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.1)' : '#FEE2E2' }]}>
                                 <Lock size={18} color="#EF4444" />
                             </View>
-                            <Text style={styles.pwdText}>Change Password</Text>
+                            <Text style={[styles.pwdText, { color: '#EF4444' }]}>Change Password</Text>
                         </View>
                     </TouchableOpacity>
                 </View>
@@ -133,64 +140,48 @@ const AccountSettingsPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FAFAFA',
     },
     topBar: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingHorizontal: SPACING.lg,
         paddingTop: 40,
-        paddingBottom: SPACING.md,
     },
     backBtnWrapper: {
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.light,
     },
     headerTitle: {
         fontSize: 20,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -0.5,
     },
     scrollContent: {
-        paddingHorizontal: SPACING.lg,
         paddingBottom: 60,
     },
     sectionHeader: {
         fontSize: 16,
         fontWeight: '800',
-        color: COLORS.textSecondary,
-        marginTop: SPACING.xl,
-        marginBottom: SPACING.sm,
         marginLeft: 4,
     },
     formCard: {
-        backgroundColor: COLORS.white,
         borderRadius: 24,
-        padding: SPACING.lg,
-        ...SHADOWS.light,
         elevation: 2,
     },
     inputGroup: {
-        marginBottom: SPACING.lg,
     },
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: COLORS.textSecondary,
         marginBottom: 8,
     },
     inputWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F4F4F5',
-        borderRadius: 100, // Pill
+        borderRadius: 100, 
         paddingHorizontal: 20,
         height: 56,
         gap: 12,
@@ -199,22 +190,17 @@ const styles = StyleSheet.create({
         flex: 1,
         height: 56,
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '600',
     },
     saveButton: {
-        backgroundColor: '#0F172A', // Deep Indigo
         flexDirection: 'row',
         height: 60,
         borderRadius: 100,
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: SPACING.xl,
         gap: 10,
-        ...SHADOWS.medium,
     },
     saveButtonText: {
-        color: COLORS.white,
         fontSize: 18,
         fontWeight: '700',
     },
@@ -232,13 +218,11 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 12,
-        backgroundColor: '#FEE2E2',
         justifyContent: 'center',
         alignItems: 'center',
     },
     pwdText: {
         fontSize: 16,
-        color: '#EF4444',
         fontWeight: '600',
     }
 });

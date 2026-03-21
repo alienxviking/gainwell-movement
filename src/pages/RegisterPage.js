@@ -15,11 +15,12 @@ import {
     Image
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { ShieldCheck, Zap, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
 
 const RegisterPage = ({ navigation }) => {
     const insets = useSafeAreaInsets();
+    const { colors, spacing, shadows, sizes, isDark } = useTheme();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -55,84 +56,84 @@ const RegisterPage = ({ navigation }) => {
     return (
         <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.container}
+            style={[styles.container, { backgroundColor: colors.background }]}
         >
-            <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { top: Math.max(insets.top + SPACING.lg, 60), left: SPACING.lg }]} activeOpacity={0.7}>
-                <ArrowLeft color="#18181B" size={24} />
+            <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { top: Math.max(insets.top + spacing.lg, 60), left: spacing.lg, backgroundColor: colors.surface, ...shadows.light }]} activeOpacity={0.7}>
+                <ArrowLeft color={colors.text} size={24} />
             </TouchableOpacity>
 
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing.xl }]} showsVerticalScrollIndicator={false}>
 
-                <View style={styles.header}>
+                <View style={[styles.header, { marginBottom: spacing.xl }]}>
                     <Image
                         source={require('../../assets/logo.png')}
-                        style={styles.logoImage}
+                        style={[styles.logoImage, { marginBottom: spacing.md }]}
                         resizeMode="contain"
                     />
-                    <Text style={styles.title}>Create Account</Text>
+                    <Text style={[styles.title, { color: colors.text }]}>Create Account</Text>
 
                     <View style={styles.inlineLinkRow}>
-                        <Text style={styles.inlineText}>Already registered? / </Text>
+                        <Text style={[styles.inlineText, { color: colors.textSecondary }]}>Already registered? / </Text>
                         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.6}>
-                            <Text style={styles.inlineLink}>Login</Text>
+                            <Text style={[styles.inlineLink, { color: colors.text }]}>Login</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
 
                 <View style={styles.formSection}>
-                    <View style={[styles.inputContainer, styles.inputActive]}>
+                    <View style={[styles.inputContainer, isDark ? { backgroundColor: colors.inputBackground } : styles.inputActive]}>
                         <TextInput
-                            style={[styles.input, styles.inputTextActive]}
+                            style={[styles.input, isDark ? { color: colors.text } : styles.inputTextActive]}
                             placeholder="Full Name"
-                            placeholderTextColor="#8C6F3B"
+                            placeholderTextColor={isDark ? colors.textSecondary : "#8C6F3B"}
                             value={name}
                             onChangeText={setName}
                             editable={!loading}
                         />
-                        <View style={styles.badge}>
-                            <Zap size={14} color="#523B13" fill="#523B13" />
+                        <View style={[styles.badge, { backgroundColor: isDark ? colors.surface : colors.white }]}>
+                            <Zap size={14} color={isDark ? colors.primary : "#523B13"} fill={isDark ? colors.primary : "#523B13"} />
                         </View>
                     </View>
-
-                    <View style={[styles.inputContainer, styles.inputInactive]}>
+ 
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground }]}>
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Username"
-                            placeholderTextColor="#A1A1AA"
+                            placeholderTextColor={colors.textSecondary}
                             value={email}
                             onChangeText={setEmail}
                             autoCapitalize="none"
                             keyboardType="email-address"
                             editable={!loading}
                         />
-                        <Text style={[styles.suffixText, { color: '#A1A1AA' }]}>@gainwellindia.com</Text>
+                        <Text style={[styles.suffixText, { color: colors.textSecondary }]}>@gainwellindia.com</Text>
                     </View>
 
-                    <View style={[styles.inputContainer, styles.inputInactive, { marginBottom: SPACING.xl }]}>
+                    <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, marginBottom: spacing.xl }]}>
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, { color: colors.text }]}
                             placeholder="Password"
-                            placeholderTextColor="#A1A1AA"
+                            placeholderTextColor={colors.textSecondary}
                             value={password}
                             onChangeText={setPassword}
                             secureTextEntry={!showPassword}
                             editable={!loading}
                         />
                         <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
-                            {showPassword ? <EyeOff size={20} color="#A1A1AA" /> : <Eye size={20} color="#A1A1AA" />}
+                            {showPassword ? <EyeOff size={20} color={colors.textSecondary} /> : <Eye size={20} color={colors.textSecondary} />}
                         </TouchableOpacity>
                     </View>
-
+ 
                     <TouchableOpacity
-                        style={[styles.button, loading && styles.buttonDisabled]}
+                        style={[styles.button, { backgroundColor: colors.primary }, loading && styles.buttonDisabled]}
                         onPress={handleRegister}
                         disabled={loading}
                         activeOpacity={0.8}
                     >
                         {loading ? (
-                            <ActivityIndicator color={COLORS.white} />
+                            <ActivityIndicator color={colors.white} />
                         ) : (
-                            <Text style={styles.buttonText}>Register</Text>
+                            <Text style={[styles.buttonText, { color: colors.white }]}>Register</Text>
                         )}
                     </TouchableOpacity>
                 </View>
@@ -144,40 +145,31 @@ const RegisterPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.white,
     },
     backButton: {
         position: 'absolute',
-        top: 60,
-        left: 32,
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.light,
         zIndex: 10,
     },
     scrollContent: {
         flexGrow: 1,
-        paddingHorizontal: 32,
         justifyContent: 'center',
         paddingVertical: 60,
     },
     header: {
         alignItems: 'flex-start',
-        marginBottom: SPACING.xl,
     },
     logoImage: {
         width: 80,
         height: 80,
-        marginBottom: SPACING.md,
     },
     title: {
         fontSize: 34,
         fontWeight: '900',
-        color: '#18181B',
         letterSpacing: -1,
         lineHeight: 40,
         marginBottom: 20,
@@ -188,12 +180,10 @@ const styles = StyleSheet.create({
     },
     inlineText: {
         fontSize: 15,
-        color: '#A1A1AA',
         fontWeight: '500',
     },
     inlineLink: {
         fontSize: 15,
-        color: '#18181B',
         fontWeight: '800',
     },
     formSection: {
@@ -217,7 +207,6 @@ const styles = StyleSheet.create({
         flex: 1,
         height: 64,
         fontSize: 16,
-        color: '#18181B',
         fontWeight: '600',
     },
     inputTextActive: {
@@ -232,7 +221,6 @@ const styles = StyleSheet.create({
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
         marginLeft: 10,
@@ -241,7 +229,6 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     button: {
-        backgroundColor: '#0F172A',
         height: 64,
         borderRadius: 100,
         flexDirection: 'row',
@@ -253,7 +240,6 @@ const styles = StyleSheet.create({
         opacity: 0.7,
     },
     buttonText: {
-        color: COLORS.white,
         fontSize: 18,
         fontWeight: '700',
     },

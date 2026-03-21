@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal, StyleSheet } from 'react-native';
-import { COLORS, SIZES } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 const RemarkModal = ({ visible, onClose, remarkText, setRemarkText, onSave }) => {
+    const { colors, spacing, shadows, sizes } = useTheme();
     return (
         <Modal
             animationType="slide"
@@ -11,11 +12,16 @@ const RemarkModal = ({ visible, onClose, remarkText, setRemarkText, onSave }) =>
             onRequestClose={onClose}
         >
             <View style={styles.modalOverlay}>
-                <View style={styles.modalContent}>
-                    <Text style={styles.modalTitle}>Admin Remark</Text>
+                <View style={[styles.modalContent, { backgroundColor: colors.surface, borderRadius: sizes.radiusLg, padding: spacing.lg }]}>
+                    <Text style={[styles.modalTitle, { color: colors.text }]}>Admin Remark</Text>
                     <TextInput
-                        style={styles.remarkInput}
+                        style={[styles.remarkInput, { 
+                            backgroundColor: colors.inputBackground, 
+                            color: colors.text,
+                            borderColor: colors.border
+                        }]}
                         placeholder="Enter your remarks here..."
+                        placeholderTextColor={colors.textSecondary}
                         multiline
                         numberOfLines={4}
                         value={remarkText}
@@ -27,10 +33,10 @@ const RemarkModal = ({ visible, onClose, remarkText, setRemarkText, onSave }) =>
                             style={styles.cancelBtn}
                             onPress={onClose}
                         >
-                            <Text style={styles.cancelBtnText}>Cancel</Text>
+                            <Text style={[styles.cancelBtnText, { color: colors.textSecondary }]}>Cancel</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.saveBtn} onPress={onSave}>
-                            <Text style={styles.saveBtnText}>Save Remark</Text>
+                        <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={onSave}>
+                            <Text style={[styles.saveBtnText, { color: colors.white }]}>Save Remark</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -47,21 +53,16 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     modalContent: {
-        backgroundColor: COLORS.white,
-        borderRadius: SIZES.radiusLg,
-        padding: SIZES.padding,
+        borderRadius: 24,
     },
     modalTitle: {
         fontSize: 20,
         fontWeight: '800',
-        color: COLORS.text,
         marginBottom: 5,
     },
     remarkInput: {
-        backgroundColor: '#F8FAFC',
-        borderRadius: SIZES.radiusSm,
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: COLORS.border,
         padding: 15,
         height: 120,
         textAlignVertical: 'top',
@@ -79,17 +80,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
     },
     cancelBtnText: {
-        color: COLORS.textSecondary,
         fontWeight: '600',
     },
     saveBtn: {
-        backgroundColor: COLORS.primary,
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
     },
     saveBtnText: {
-        color: COLORS.white,
         fontWeight: '700',
     },
 });
