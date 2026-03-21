@@ -9,11 +9,12 @@ import {
     Platform,
     ScrollView,
     Alert,
-    ActivityIndicator
+    ActivityIndicator,
+    Image
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { ShieldCheck, Zap, Eye, EyeOff } from 'lucide-react-native';
+import { ShieldCheck, Zap, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
 
 const RegisterPage = ({ navigation }) => {
     const [name, setName] = useState('');
@@ -33,7 +34,7 @@ const RegisterPage = ({ navigation }) => {
             setLoading(true);
             const formattedEmail = email.toLowerCase().trim();
             const registerEmail = formattedEmail.includes('@') ? formattedEmail : `${formattedEmail}@gainwellindia.com`;
-            
+
             await register(registerEmail, password, name);
             Alert.alert(
                 'Registration Successful',
@@ -53,20 +54,23 @@ const RegisterPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+                <ArrowLeft color="#18181B" size={24} />
+            </TouchableOpacity>
+
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                
-                <View style={styles.topIcon}>
-                    <View style={styles.halfMoon}>
-                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
-                    </View>
-                </View>
 
                 <View style={styles.header}>
-                    <Text style={styles.welcomeText}>Hey,{"\n"}Create Account.</Text>
-                    
+                    <Image
+                        source={require('../../assets/logo.png')}
+                        style={styles.logoImage}
+                        resizeMode="contain"
+                    />
+                    <Text style={styles.title}>Create Account</Text>
+
                     <View style={styles.inlineLinkRow}>
                         <Text style={styles.inlineText}>Already registered? / </Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('Login')} activeOpacity={0.6}>
+                        <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.6}>
                             <Text style={styles.inlineLink}>Login</Text>
                         </TouchableOpacity>
                     </View>
@@ -116,8 +120,8 @@ const RegisterPage = ({ navigation }) => {
                         </TouchableOpacity>
                     </View>
 
-                    <TouchableOpacity 
-                        style={[styles.button, loading && styles.buttonDisabled]} 
+                    <TouchableOpacity
+                        style={[styles.button, loading && styles.buttonDisabled]}
                         onPress={handleRegister}
                         disabled={loading}
                         activeOpacity={0.8}
@@ -139,27 +143,35 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: COLORS.white,
     },
+    backButton: {
+        position: 'absolute',
+        top: 60,
+        left: 32,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: COLORS.white,
+        justifyContent: 'center',
+        alignItems: 'center',
+        ...SHADOWS.light,
+        zIndex: 10,
+    },
     scrollContent: {
         flexGrow: 1,
         paddingHorizontal: 32,
         justifyContent: 'center',
         paddingVertical: 60,
     },
-    topIcon: {
-        marginBottom: 40,
-    },
-    halfMoon: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: '#F4F4F5',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     header: {
-        marginBottom: 40,
+        alignItems: 'flex-start',
+        marginBottom: SPACING.xl,
     },
-    welcomeText: {
+    logoImage: {
+        width: 80,
+        height: 80,
+        marginBottom: SPACING.md,
+    },
+    title: {
         fontSize: 34,
         fontWeight: '900',
         color: '#18181B',
@@ -226,7 +238,7 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     button: {
-        backgroundColor: '#9F1239',
+        backgroundColor: '#0F172A',
         height: 64,
         borderRadius: 100,
         flexDirection: 'row',

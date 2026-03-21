@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
         width: 64,
         height: 64,
         borderRadius: 32,
-        backgroundColor: '#9F1239', // Premium Red from Auth Mockup
+        backgroundColor: '#0F172A', // Deep Indigo
         justifyContent: 'center',
         alignItems: 'center',
         ...SHADOWS.premium,

@@ -78,8 +78,8 @@ const styles = StyleSheet.create({
     },
     filterModalContent: {
         backgroundColor: COLORS.white,
-        borderTopLeftRadius: SIZES.radiusLg,
-        borderTopRightRadius: SIZES.radiusLg,
+        borderTopLeftRadius: 32,
+        borderTopRightRadius: 32,
         padding: SIZES.padding,
         maxHeight: '80%',
     },
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     pickerItem: {
         paddingHorizontal: 20,
         paddingVertical: 10,
-        borderRadius: 20,
+        borderRadius: 100, // Perfect pill
         borderWidth: 1,
         borderColor: COLORS.border,
         backgroundColor: COLORS.white,
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
         width: '30%',
         paddingVertical: 12,
         alignItems: 'center',
-        borderRadius: 8,
+        borderRadius: 100, // Perfect pill
         borderWidth: 1,
         borderColor: COLORS.border,
         backgroundColor: COLORS.white,
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     applyBtn: {
         backgroundColor: COLORS.primary,
         paddingVertical: 15,
-        borderRadius: SIZES.radius,
+        borderRadius: 100, // Perfect pill
         alignItems: 'center',
     },
     applyBtnText: {

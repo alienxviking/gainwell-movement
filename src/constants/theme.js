@@ -1,5 +1,5 @@
 export const COLORS = {
-  primary: '#1A293D', // Slightly softer deep navy
+  primary: '#0F172A', // Saturated Deep Indigo
   secondary: '#3B82F6', 
   background: '#FFFFFF', 
   surface: '#FFFFFF',

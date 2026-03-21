@@ -141,11 +141,11 @@ const MovementFormPage = ({ navigation }) => {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-                    <ArrowLeft color={COLORS.primary} size={28} />
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+                    <ArrowLeft color={COLORS.text} size={24} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>New Movement</Text>
-                <View style={{ width: 28 }} />
+                <View style={{ width: 44 }} />
             </View>
 
             <KeyboardAvoidingView 
@@ -300,8 +300,8 @@ const MovementFormPage = ({ navigation }) => {
                         </View>
                     </View>
 
-                    <View style={styles.section}>
-                        <View style={styles.inputGroup}>
+                    <View style={[styles.section, { marginBottom: SPACING.md }]}>
+                        <View style={[styles.inputGroup, { marginBottom: 0 }]}>
                             <Text style={styles.label}>Tentative Follow-up Date</Text>
                             <TouchableOpacity
                                 style={styles.inputWrapper}
@@ -348,12 +348,13 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.white,
     },
     backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: COLORS.inputBackground,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
+        ...SHADOWS.light,
     },
     headerTitle: {
         fontSize: 22,
@@ -507,13 +508,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     saveButton: {
-        backgroundColor: '#9F1239', // Premium dark red
+        backgroundColor: '#0F172A', // Deep Indigo
         flexDirection: 'row',
         height: 64,
         borderRadius: 100, // Pill
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: SPACING.xl,
+        marginTop: SPACING.sm, // Drastically reduced margin
         gap: 10,
         ...SHADOWS.medium,
     },

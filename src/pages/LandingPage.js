@@ -1,4 +1,3 @@
-import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
 import { COLORS, SHADOWS } from '../constants/theme';
 import { ShieldCheck, ArrowRight } from 'lucide-react-native';
@@ -8,12 +7,6 @@ const LandingPage = ({ navigation }) => {
         <SafeAreaView style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <View style={styles.topIcon}>
-                    <View style={styles.halfMoon}>
-                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
-                    </View>
-                </View>
-
                 <View style={styles.header}>
                     <Text style={styles.welcomeText}>Gainwell,{"\n"}Movement.</Text>
                     
@@ -49,17 +42,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center', // Vertically centers the whole form
         paddingVertical: 60,
     },
-    topIcon: {
-        marginBottom: 40,
-    },
-    halfMoon: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: '#F4F4F5',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     header: {
         marginBottom: 60,
     },
@@ -85,7 +67,7 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     button: {
-        backgroundColor: '#9F1239', // The premium dark red from the mockup
+        backgroundColor: '#0F172A', // Deep Indigo from Mockup
         height: 64,
         borderRadius: 100, // Perfect Pill
         flexDirection: 'row',

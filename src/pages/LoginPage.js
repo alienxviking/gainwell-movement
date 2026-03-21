@@ -9,11 +9,12 @@ import {
     Platform,
     ScrollView,
     Alert,
-    ActivityIndicator
+    ActivityIndicator,
+    Image
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { ShieldCheck, Zap, Eye, EyeOff } from 'lucide-react-native';
+import { Zap, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
 
 const LoginPage = ({ navigation }) => {
     const [email, setEmail] = useState('');
@@ -47,15 +48,19 @@ const LoginPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+                <ArrowLeft color="#18181B" size={24} />
+            </TouchableOpacity>
+            
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <View style={styles.topIcon}>
-                    <View style={styles.halfMoon}>
-                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
-                    </View>
-                </View>
-
                 <View style={styles.header}>
+                    <Image 
+                        source={require('../../assets/logo.png')} 
+                        style={styles.logoImage} 
+                        resizeMode="contain" 
+                    />
+                    <Text style={styles.title}>Welcome Back</Text>
                     <Text style={styles.welcomeText}>Hey,{"\n"}Login Now.</Text>
                     
                     <View style={styles.inlineLinkRow}>
@@ -129,25 +134,39 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: COLORS.white,
     },
+    backButton: {
+        position: 'absolute',
+        top: 60,
+        left: 32,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: COLORS.white,
+        justifyContent: 'center',
+        alignItems: 'center',
+        ...SHADOWS.light,
+        zIndex: 10,
+    },
     scrollContent: {
         flexGrow: 1,
         paddingHorizontal: 32,
         justifyContent: 'center', // Vertically centers the whole form!
         paddingVertical: 60,
     },
-    topIcon: {
-        marginBottom: 40,
-    },
-    halfMoon: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: '#F4F4F5',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     header: {
-        marginBottom: 40,
+        alignItems: 'flex-start',
+        marginBottom: SPACING.xl,
+    },
+    logoImage: {
+        width: 80,
+        height: 80,
+        marginBottom: SPACING.md,
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: '800',
+        color: '#18181B',
+        marginBottom: SPACING.sm,
     },
     welcomeText: {
         fontSize: 34,
@@ -217,7 +236,7 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     button: {
-        backgroundColor: '#9F1239', // The premium dark red from the mockup
+        backgroundColor: '#0F172A', // Deep Indigo from Mockup
         height: 64,
         borderRadius: 100, // Perfect Pill
         flexDirection: 'row',

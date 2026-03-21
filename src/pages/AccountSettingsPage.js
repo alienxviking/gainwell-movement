@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     saveButton: {
-        backgroundColor: '#18181B', // Minimalistic near-black
+        backgroundColor: '#0F172A', // Deep Indigo
         flexDirection: 'row',
         height: 60,
         borderRadius: 100,

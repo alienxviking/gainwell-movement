@@ -9,11 +9,12 @@ import {
     Platform,
     ScrollView,
     Alert,
-    ActivityIndicator
+    ActivityIndicator,
+    Image
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { ShieldCheck, Zap } from 'lucide-react-native';
+import { Zap, ArrowLeft } from 'lucide-react-native';
 
 const ForgotPasswordPage = ({ navigation }) => {
     const [email, setEmail] = useState('');
@@ -50,20 +51,27 @@ const ForgotPasswordPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+                <ArrowLeft color="#18181B" size={24} />
+            </TouchableOpacity>
+
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <View style={styles.topIcon}>
-                    <View style={styles.halfMoon}>
-                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
-                    </View>
+                <View style={styles.header}>
+                    <Image 
+                        source={require('../../assets/logo.png')} 
+                        style={styles.logoImage} 
+                        resizeMode="contain" 
+                    />
+                    <Text style={styles.title}>Reset Password</Text>
                 </View>
 
-                <View style={styles.header}>
+                <View style={styles.headerTextContainer}>
                     <Text style={styles.welcomeText}>Hey,{"\n"}Reset Now.</Text>
                     
                     <View style={styles.inlineLinkRow}>
                         <Text style={styles.inlineText}>Remembered it? / </Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('Login')} activeOpacity={0.6}>
+                        <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.6}>
                             <Text style={styles.inlineLink}>Login</Text>
                         </TouchableOpacity>
                     </View>
@@ -110,24 +118,41 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: COLORS.white,
     },
+    backButton: {
+        position: 'absolute',
+        top: 60,
+        left: 32,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: COLORS.white,
+        justifyContent: 'center',
+        alignItems: 'center',
+        ...SHADOWS.light,
+        zIndex: 10,
+    },
     scrollContent: {
         flexGrow: 1,
         paddingHorizontal: 32,
         justifyContent: 'center',
         paddingVertical: 60,
     },
-    topIcon: {
-        marginBottom: 40,
-    },
-    halfMoon: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: '#F4F4F5',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     header: {
+        alignItems: 'flex-start',
+        marginBottom: SPACING.xl,
+    },
+    logoImage: {
+        width: 80,
+        height: 80,
+        marginBottom: SPACING.md,
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: '800',
+        color: '#18181B',
+        marginBottom: 20,
+    },
+    headerTextContainer: {
         marginBottom: 40,
     },
     welcomeText: {
@@ -192,7 +217,7 @@ const styles = StyleSheet.create({
         marginLeft: 10,
     },
     button: {
-        backgroundColor: '#9F1239',
+        backgroundColor: '#0F172A', // Deep Indigo
         height: 64,
         borderRadius: 100,
         flexDirection: 'row',

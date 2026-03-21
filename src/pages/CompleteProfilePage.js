@@ -9,11 +9,12 @@ import {
     Platform,
     ScrollView,
     Alert,
-    ActivityIndicator
+    ActivityIndicator,
+    Image
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { ShieldCheck, Zap } from 'lucide-react-native';
+import { Zap } from 'lucide-react-native';
 
 const CompleteProfilePage = ({ navigation }) => {
     const { user, updateProfile } = useAuth();
@@ -46,13 +47,12 @@ const CompleteProfilePage = ({ navigation }) => {
         >
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <View style={styles.topIcon}>
-                    <View style={styles.halfMoon}>
-                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
-                    </View>
-                </View>
-
                 <View style={styles.header}>
+                    <Image 
+                        source={require('../../assets/logo.png')} 
+                        style={styles.logoImage} 
+                        resizeMode="contain" 
+                    />
                     <Text style={styles.welcomeText}>Hey,{"\n"}Complete Setup.</Text>
                     
                     <View style={styles.inlineLinkRow}>
@@ -116,19 +116,14 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingVertical: 60,
     },
-    topIcon: {
-        marginBottom: 40,
-    },
-    halfMoon: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: '#F4F4F5',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     header: {
-        marginBottom: 40,
+        alignItems: 'flex-start',
+        marginBottom: SPACING.xl,
+    },
+    logoImage: {
+        width: 80,
+        height: 80,
+        marginBottom: SPACING.md,
     },
     welcomeText: {
         fontSize: 34,
@@ -184,7 +179,7 @@ const styles = StyleSheet.create({
         marginLeft: 10,
     },
     button: {
-        backgroundColor: '#9F1239',
+        backgroundColor: '#0F172A', // Deep Indigo
         height: 64,
         borderRadius: 100,
         flexDirection: 'row',
