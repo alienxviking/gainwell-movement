@@ -13,38 +13,33 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { Mail, ShieldCheck, ArrowLeft } from 'lucide-react-native';
-import GlassCard from '../components/GlassCard';
+import { ShieldCheck, Zap } from 'lucide-react-native';
 
 const ForgotPasswordPage = ({ navigation }) => {
-    const { resetPassword } = useAuth();
+    const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
-    const [username, setUsername] = useState('');
-
-    const DOMAIN = '@gainwellindia.com';
-
-    const handleUsernameChange = (text) => {
-        const cleanText = text.replace(/@/g, '').toLowerCase();
-        setUsername(cleanText);
-    };
+    const { resetPassword } = useAuth();
 
     const handleReset = async () => {
-        if (!username) {
-            Alert.alert('Required', 'Please enter your username to proceed.');
+        if (!email) {
+            Alert.alert('Error', 'Please enter your username');
             return;
         }
 
-        setLoading(true);
-        const fullEmail = `${username}${DOMAIN}`;
         try {
-            await resetPassword(fullEmail);
+            setLoading(true);
+            const formattedEmail = email.toLowerCase().trim();
+            const resetEmail = formattedEmail.includes('@') ? formattedEmail : `${formattedEmail}@gainwellindia.com`;
+            
+            await resetPassword(resetEmail);
             Alert.alert(
-                'Email Sent',
-                'If an account with this email exists, a password reset instruction has been sent.',
-                [{ text: 'OK', onPress: () => navigation.goBack() }]
+                'Check Your Email',
+                'A password reset link has been sent to your email address.',
+                [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
             );
         } catch (error) {
-            Alert.alert('Reset Failed', error.message || 'There was an issue processing your request.');
+            console.error('ForgotPasswordPage: error:', error);
+            Alert.alert('Reset Failed', error.message || 'Failed to send reset email.');
         } finally {
             setLoading(false);
         }
@@ -55,45 +50,48 @@ const ForgotPasswordPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-                    <ArrowLeft color={COLORS.white} size={24} />
-                    <Text style={styles.backButtonText}>Back to Login</Text>
-                </TouchableOpacity>
-
-                <View style={styles.header}>
-                    <View style={styles.logoContainer}>
-                        <ShieldCheck color={COLORS.secondary} size={60} strokeWidth={1.5} />
+                <View style={styles.topIcon}>
+                    <View style={styles.halfMoon}>
+                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
                     </View>
-                    <Text style={styles.title}>Password Reset</Text>
-                    <Text style={styles.subtitle}>Enter your details below</Text>
                 </View>
 
-                <GlassCard style={styles.card}>
-                    <Text style={styles.cardTitle}>Find Your Account</Text>
+                <View style={styles.header}>
+                    <Text style={styles.welcomeText}>Hey,{"\n"}Reset Now.</Text>
+                    
+                    <View style={styles.inlineLinkRow}>
+                        <Text style={styles.inlineText}>Remembered it? / </Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('Login')} activeOpacity={0.6}>
+                            <Text style={styles.inlineLink}>Login</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
 
-                    <Text style={styles.instructionText}>
-                        Enter your Gainwell username and we will send you a password reset link.
-                    </Text>
-
-                    <View style={styles.inputContainer}>
-                        <Mail size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                <View style={styles.formSection}>
+                    <View style={[styles.inputContainer, styles.inputActive, { marginBottom: SPACING.xl }]}>
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, styles.inputTextActive]}
                             placeholder="Username"
-                            placeholderTextColor={COLORS.textSecondary}
+                            placeholderTextColor="#8C6F3B"
+                            value={email}
+                            onChangeText={setEmail}
                             autoCapitalize="none"
-                            value={username}
-                            onChangeText={handleUsernameChange}
+                            keyboardType="email-address"
+                            editable={!loading}
                         />
-                        <Text style={styles.domainSuffix}>{DOMAIN}</Text>
+                        <Text style={styles.suffixText}>@gainwellindia.com</Text>
+                        <View style={styles.badge}>
+                            <Zap size={14} color="#523B13" fill="#523B13" />
+                        </View>
                     </View>
 
-                    <TouchableOpacity
-                        style={[styles.button, loading && styles.buttonDisabled]}
+                    <TouchableOpacity 
+                        style={[styles.button, (!email || loading) && styles.buttonDisabled]} 
                         onPress={handleReset}
-                        disabled={loading}
+                        disabled={!email || loading}
+                        activeOpacity={0.8}
                     >
                         {loading ? (
                             <ActivityIndicator color={COLORS.white} />
@@ -101,7 +99,7 @@ const ForgotPasswordPage = ({ navigation }) => {
                             <Text style={styles.buttonText}>Send Reset Link</Text>
                         )}
                     </TouchableOpacity>
-                </GlassCard>
+                </View>
             </ScrollView>
         </KeyboardAvoidingView>
     );
@@ -110,109 +108,100 @@ const ForgotPasswordPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.primary,
+        backgroundColor: COLORS.white,
     },
     scrollContent: {
         flexGrow: 1,
-        padding: SPACING.lg,
+        paddingHorizontal: 32,
         justifyContent: 'center',
+        paddingVertical: 60,
     },
-    backButton: {
-        position: 'absolute',
-        top: 60,
-        left: SPACING.lg,
-        flexDirection: 'row',
+    topIcon: {
+        marginBottom: 40,
+    },
+    halfMoon: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: '#F4F4F5',
+        justifyContent: 'center',
         alignItems: 'center',
-        gap: 6,
-        padding: 5,
-        zIndex: 10,
-    },
-    backButtonText: {
-        color: COLORS.white,
-        fontSize: 16,
-        fontWeight: '600',
     },
     header: {
+        marginBottom: 40,
+    },
+    welcomeText: {
+        fontSize: 34,
+        fontWeight: '900',
+        color: '#18181B',
+        letterSpacing: -1,
+        lineHeight: 40,
+        marginBottom: 20,
+    },
+    inlineLinkRow: {
+        flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: SPACING.xl,
-        marginTop: SPACING.xxl,
     },
-    logoContainer: {
-        width: 100,
-        height: 100,
-        borderRadius: 50,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: SPACING.md,
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: '800',
-        color: COLORS.white,
-        letterSpacing: 1,
-    },
-    subtitle: {
-        fontSize: 16,
-        color: COLORS.secondary,
+    inlineText: {
+        fontSize: 15,
+        color: '#A1A1AA',
         fontWeight: '500',
-        marginTop: 4,
     },
-    card: {
-        padding: 0,
+    inlineLink: {
+        fontSize: 15,
+        color: '#18181B',
+        fontWeight: '800',
     },
-    cardTitle: {
-        fontSize: 22,
-        fontWeight: '700',
-        color: COLORS.text,
-        marginBottom: SPACING.xs,
-        textAlign: 'center',
-    },
-    instructionText: {
-        fontSize: 14,
-        color: COLORS.textSecondary,
-        textAlign: 'center',
-        marginBottom: SPACING.lg,
-        lineHeight: 20,
+    formSection: {
+        width: '100%',
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.background,
-        borderRadius: SIZES.radius,
-        marginBottom: SPACING.md,
-        paddingHorizontal: SPACING.md,
-        borderWidth: 1,
-        borderColor: COLORS.border,
+        borderRadius: 100,
+        marginBottom: 20,
+        paddingHorizontal: 24,
+        height: 64,
     },
-    inputIcon: {
-        marginRight: SPACING.sm,
+    inputActive: {
+        backgroundColor: '#FDE68A',
     },
     input: {
         flex: 1,
-        height: 55,
+        height: 64,
         fontSize: 16,
-        color: COLORS.text,
-    },
-    domainSuffix: {
-        color: COLORS.textSecondary,
-        fontSize: 14,
+        color: '#18181B',
         fontWeight: '600',
-        paddingRight: 12,
-        opacity: 0.7,
+    },
+    inputTextActive: {
+        color: '#523B13',
+    },
+    suffixText: {
+        fontSize: 15,
+        color: '#8C6F3B',
+        fontWeight: '600',
+        paddingHorizontal: 8,
+    },
+    badge: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: COLORS.white,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginLeft: 10,
     },
     button: {
-        backgroundColor: COLORS.primary,
-        height: 55,
-        borderRadius: SIZES.radius,
+        backgroundColor: '#9F1239',
+        height: 64,
+        borderRadius: 100,
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        gap: 10,
-        marginTop: SPACING.md,
+        marginBottom: 30,
     },
     buttonDisabled: {
-        backgroundColor: COLORS.textSecondary,
+        opacity: 0.7,
     },
     buttonText: {
         color: COLORS.white,

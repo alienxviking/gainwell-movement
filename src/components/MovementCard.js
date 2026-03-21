@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { FileText, MessageCircle, User as UserIcon, Clock } from 'lucide-react-native';
-import { COLORS, SIZES, SHADOWS } from '../constants/theme';
+import { COLORS, SIZES, SHADOWS, SPACING } from '../constants/theme';
 
 const MovementCard = ({ item, isAdmin, onOpenDetails, onOpenRemark }) => {
     return (
@@ -61,13 +61,14 @@ const MovementCard = ({ item, isAdmin, onOpenDetails, onOpenRemark }) => {
                 <TouchableOpacity
                     style={styles.detailsBtn}
                     onPress={() => onOpenDetails(item)}
+                    activeOpacity={0.7}
                 >
                     <FileText size={16} color={COLORS.primary} />
-                    <Text style={styles.detailsBtnText}>View Details</Text>
+                    <Text style={styles.detailsBtnText}>Details</Text>
                 </TouchableOpacity>
 
                 {isAdmin ? (
-                    <TouchableOpacity style={styles.remarkBtn} onPress={() => onOpenRemark(item)}>
+                    <TouchableOpacity style={styles.remarkBtn} onPress={() => onOpenRemark(item)} activeOpacity={0.7}>
                         <MessageCircle size={16} color={COLORS.white} />
                         <Text style={styles.remarkBtnText}>Remark</Text>
                     </TouchableOpacity>
@@ -81,76 +82,76 @@ const styles = StyleSheet.create({
     recordCard: {
         backgroundColor: COLORS.white,
         borderRadius: SIZES.radius,
-        padding: 16,
-        marginBottom: 16,
+        padding: 20,
+        marginBottom: SPACING.lg,
         ...SHADOWS.light,
-        borderLeftWidth: 4,
-        borderLeftColor: COLORS.primary,
     },
     cardHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
-        marginBottom: 10,
+        marginBottom: SPACING.md,
     },
     headerRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 4,
+        marginBottom: 6,
     },
     badge: {
-        backgroundColor: COLORS.glassDark,
-        paddingHorizontal: 8,
+        backgroundColor: '#F4F4F5',
+        paddingHorizontal: 12,
         paddingVertical: 4,
-        borderRadius: 12,
-        marginLeft: 8,
+        borderRadius: 100, // Pill shape
+        marginLeft: 10,
     },
     badgeText: {
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: '700',
-        color: COLORS.primary,
+        color: '#18181B',
     },
     customerName: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: COLORS.text,
+        fontSize: 20,
+        fontWeight: '900', // Ultra bold
+        color: '#18181B', // Dark contrast ink
+        letterSpacing: -0.5,
     },
     recordDate: {
-        fontSize: 13,
-        color: COLORS.textSecondary,
+        fontSize: 14,
+        color: '#A1A1AA',
+        fontWeight: '600',
     },
     statusBadge: {
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 6,
+        borderRadius: 100, // Pill
     },
     statusCompleted: {
-        backgroundColor: COLORS.statusCompletedBg,
+        backgroundColor: '#D1FAE5', // Soft Green
     },
     statusPending: {
-        backgroundColor: COLORS.statusPendingBg,
+        backgroundColor: '#FEF3C7', // Soft yellow
     },
     statusText: {
-        fontSize: 11,
-        fontWeight: '700',
-        color: COLORS.statusText,
+        fontSize: 12,
+        fontWeight: '800',
+        color: '#18181B', // Dark ink
     },
     pssrBadge: {
         position: 'absolute',
-        top: 35,
+        top: 38,
         right: 0,
-        backgroundColor: '#FEE2E2',
-        paddingHorizontal: 8,
+        backgroundColor: '#FEE2E2', // Soft Red
+        paddingHorizontal: 12,
         paddingVertical: 4,
-        borderRadius: 12,
+        borderRadius: 100, // Pill
     },
     pssrBadgeText: {
-        fontSize: 10,
-        fontWeight: '700',
-        color: '#991B1B',
+        fontSize: 11,
+        fontWeight: '800',
+        color: '#9F1239', // Premium Red
     },
     cardContent: {
-        marginBottom: 15,
+        marginBottom: SPACING.md,
     },
     infoRow: {
         flexDirection: 'row',
@@ -161,70 +162,73 @@ const styles = StyleSheet.create({
     infoText: {
         fontSize: 14,
         color: COLORS.textSecondary,
+        fontWeight: '500',
     },
     remarkContainer: {
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: 8,
-        marginTop: 10,
-        backgroundColor: '#F1F5F9',
-        padding: 10,
-        borderRadius: 8,
+        marginTop: 12,
+        backgroundColor: COLORS.inputBackground,
+        padding: 12,
+        borderRadius: SIZES.radiusSm,
     },
     remarkText: {
         fontSize: 13,
         color: COLORS.primary,
         fontWeight: '600',
         marginLeft: 8,
-        fontStyle: 'italic',
         flexShrink: 1,
     },
     engineerSection: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F1F5F9',
-        paddingHorizontal: 10,
-        paddingVertical: 6,
-        borderRadius: 8,
-        marginTop: 10,
-        borderLeftWidth: 3,
-        borderLeftColor: COLORS.primary,
+        backgroundColor: COLORS.inputBackground,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        borderRadius: SIZES.radiusSm,
+        marginTop: 12,
     },
     engineerNameLabel: {
         fontSize: 13,
-        color: COLORS.text,
+        color: COLORS.primary,
         fontWeight: '700',
         marginLeft: 8,
     },
     cardActions: {
         flexDirection: 'row',
         justifyContent: 'space-between',
+        alignItems: 'center',
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
-        paddingTop: 12,
+        borderTopColor: COLORS.inputBackground,
+        paddingTop: SPACING.md,
     },
     detailsBtn: {
         flexDirection: 'row',
         alignItems: 'center',
+        backgroundColor: COLORS.inputBackground,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderRadius: SIZES.radiusLg,
         gap: 6,
     },
     detailsBtnText: {
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '700',
         color: COLORS.primary,
     },
     remarkBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: COLORS.primary,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 6,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderRadius: SIZES.radiusLg,
         gap: 6,
     },
     remarkBtnText: {
-        fontSize: 13,
-        fontWeight: '600',
+        fontSize: 14,
+        fontWeight: '700',
         color: COLORS.white,
     },
 });

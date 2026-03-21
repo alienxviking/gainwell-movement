@@ -154,9 +154,9 @@ const DashboardPage = ({ navigation }) => {
 
     return (
         <View style={styles.container}>
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingTop: Math.max(insets.top + 20, 60) }]}>
                 <View style={styles.welcomeSection}>
-                    <Text style={styles.welcomeText}>Hello, {user?.name || 'User'}</Text>
+                    <Text style={styles.welcomeText} numberOfLines={1}>Hello, {user?.name.split(' ')[0] || 'User'}</Text>
                     <Text style={styles.roleText}>{isAdmin ? 'Administrator' : 'Engineer'}</Text>
                 </View>
                 <TouchableOpacity
@@ -173,6 +173,7 @@ const DashboardPage = ({ navigation }) => {
                     <TextInput
                         style={styles.searchInput}
                         placeholder="Search by customer..."
+                        placeholderTextColor={COLORS.textSecondary}
                         value={searchQuery}
                         onChangeText={setSearchQuery}
                     />
@@ -183,7 +184,7 @@ const DashboardPage = ({ navigation }) => {
                         style={styles.filterChip}
                         onPress={() => setFilterModalVisible(true)}
                     >
-                        <Filter size={14} color={COLORS.primary} />
+                        <Filter size={14} color={COLORS.textSecondary} />
                         <Text style={styles.filterChipText}>{filterMonth} {filterYear}</Text>
                     </TouchableOpacity>
                     {isAdmin && (
@@ -191,8 +192,8 @@ const DashboardPage = ({ navigation }) => {
                             style={styles.exportBtn}
                             onPress={() => exportToExcel(filteredMovements, profiles)}
                         >
-                            <Download size={16} color={COLORS.white} />
-                            <Text style={styles.exportBtnText}>Export</Text>
+                            <Download size={14} color={COLORS.text} />
+                            <Text style={styles.exportBtnText}>Export CSV</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -265,55 +266,60 @@ const DashboardPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.background,
+        backgroundColor: COLORS.white,
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: SPACING.lg,
+        paddingHorizontal: SPACING.lg,
+        paddingBottom: SPACING.lg,
         backgroundColor: COLORS.white,
-        borderBottomWidth: 1,
-        borderBottomColor: COLORS.border,
+    },
+    welcomeSection: {
+        flex: 1, // Let text take remaining space without pushing profile offscreen
+        marginRight: 15,
     },
     welcomeText: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: COLORS.text,
+        fontSize: 28, // Scaled down slightly
+        fontWeight: '900',
+        color: '#18181B',
+        letterSpacing: -1,
     },
     roleText: {
-        fontSize: 14,
-        color: COLORS.textSecondary,
-        fontWeight: '500',
+        fontSize: 15,
+        color: '#A1A1AA',
+        fontWeight: '600',
+        marginTop: 2,
     },
     profileIcon: {
-        width: 45,
-        height: 45,
-        borderRadius: 25,
-        backgroundColor: '#F1F5F9',
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: '#F4F4F5',
         justifyContent: 'center',
         alignItems: 'center',
     },
     filterSection: {
-        padding: SPACING.md,
+        paddingHorizontal: SPACING.lg,
+        paddingBottom: SPACING.md,
         backgroundColor: COLORS.white,
-        ...SHADOWS.light,
     },
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
-        borderRadius: SIZES.radiusSm,
-        paddingHorizontal: SPACING.md,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-        height: 45,
-        marginBottom: SPACING.md,
+        backgroundColor: '#F4F4F5',
+        borderRadius: 100,
+        paddingHorizontal: 24,
+        height: 64,
+        marginBottom: 20,
     },
     searchInput: {
         flex: 1,
-        marginLeft: 10,
-        fontSize: 15,
+        marginLeft: 12,
+        fontSize: 16,
+        color: '#18181B',
+        fontWeight: '600',
     },
     filterRow: {
         flexDirection: 'row',
@@ -323,46 +329,46 @@ const styles = StyleSheet.create({
     filterChip: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#E0F2FE',
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 20,
-        gap: 6,
+        backgroundColor: COLORS.inputBackground,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderRadius: SIZES.radiusLg,
+        gap: 8,
     },
     filterChipText: {
         fontSize: 14,
-        fontWeight: '600',
-        color: COLORS.primary,
+        fontWeight: '700',
+        color: COLORS.textSecondary,
     },
     exportBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.success,
+        backgroundColor: COLORS.inputBackground,
         paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: SIZES.radiusSm,
+        paddingVertical: 10,
+        borderRadius: SIZES.radiusLg,
         gap: 8,
     },
     exportBtnText: {
-        color: COLORS.white,
+        color: COLORS.primary,
         fontWeight: '700',
         fontSize: 14,
     },
     listContent: {
-        padding: SPACING.md,
-        paddingBottom: 100,
+        padding: SPACING.lg,
+        paddingBottom: 120,
     },
     fab: {
         position: 'absolute',
         bottom: 30,
         right: 25,
-        width: 65,
-        height: 65,
-        borderRadius: 35,
-        backgroundColor: COLORS.primary,
+        width: 64,
+        height: 64,
+        borderRadius: 32,
+        backgroundColor: '#9F1239', // Premium Red from Auth Mockup
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.medium,
+        ...SHADOWS.premium,
     },
     emptyState: {
         alignItems: 'center',
@@ -372,6 +378,7 @@ const styles = StyleSheet.create({
         marginTop: 20,
         color: COLORS.textSecondary,
         fontSize: 16,
+        fontWeight: '500',
     },
 });
 

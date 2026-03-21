@@ -2,15 +2,19 @@ import 'react-native-url-polyfill/auto';
 import React from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { MovementProvider } from './src/context/MovementContext';
+import LandingPage from './src/pages/LandingPage';
 import LoginPage from './src/pages/LoginPage';
 import RegisterPage from './src/pages/RegisterPage';
 import ForgotPasswordPage from './src/pages/ForgotPasswordPage';
 import DashboardPage from './src/pages/DashboardPage';
 import ProfilePage from './src/pages/ProfilePage';
+import AccountSettingsPage from './src/pages/AccountSettingsPage';
+import NotificationSettingsPage from './src/pages/NotificationSettingsPage';
+import CompleteProfilePage from './src/pages/CompleteProfilePage';
 import MovementFormPage from './src/pages/MovementFormPage';
 import { COLORS } from './src/constants/theme';
 import { StatusBar } from 'expo-status-bar';
@@ -32,17 +36,27 @@ const Navigation = () => {
     <Stack.Navigator
       screenOptions={{
         headerStyle: {
-          backgroundColor: COLORS.primary,
+          backgroundColor: COLORS.white,
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: COLORS.border,
         },
-        headerTintColor: COLORS.white,
+        headerTintColor: COLORS.primary,
         headerTitleStyle: {
-          fontWeight: 'bold',
+          fontWeight: '800',
         },
         cardStyle: { backgroundColor: COLORS.background },
+        cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
       }}
     >
       {!user ? (
         <>
+          <Stack.Screen
+            name="Landing"
+            component={LandingPage}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen
             name="Login"
             component={LoginPage}
@@ -59,22 +73,40 @@ const Navigation = () => {
             options={{ headerShown: false }}
           />
         </>
+      ) : (!user.number || (!user.postingLoc && !user.posting_loc)) ? (
+        <>
+          <Stack.Screen
+            name="CompleteProfile"
+            component={CompleteProfilePage}
+            options={{ headerShown: false }}
+          />
+        </>
       ) : (
         <>
           <Stack.Screen
             name="Dashboard"
             component={DashboardPage}
-            options={{ title: 'Gainwell Movement' }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Profile"
             component={ProfilePage}
-            options={{ title: 'My Profile' }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="NewMovement"
             component={MovementFormPage}
-            options={{ title: 'New Movement' }}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="AccountSettings"
+            component={AccountSettingsPage}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="NotificationSettings"
+            component={NotificationSettingsPage}
+            options={{ headerShown: false }}
           />
         </>
       )}

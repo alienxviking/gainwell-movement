@@ -13,39 +13,30 @@ import {
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
-import { LogIn, Mail, Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react-native';
-import GlassCard from '../components/GlassCard';
+import { ShieldCheck, Zap, Eye, EyeOff } from 'lucide-react-native';
 
 const LoginPage = ({ navigation }) => {
-    const { login } = useAuth();
-    const [loading, setLoading] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
-    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [selection, setSelection] = useState(null);
-
-    const DOMAIN = '@gainwellindia.com';
-
-    const handleUsernameChange = (text) => {
-        // Remove any @ signs if user tries to type them
-        const cleanText = text.replace(/@/g, '').toLowerCase();
-        setUsername(cleanText);
-    };
+    const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const { login } = useAuth();
 
     const handleLogin = async () => {
+        if (!email || !password) {
+            Alert.alert('Error', 'Please enter email and password');
+            return;
+        }
+
         try {
-            if (!username || !password) {
-                Alert.alert('Required Fields', 'Please enter your username and password.');
-                return;
-            }
             setLoading(true);
-            const fullEmail = `${username}${DOMAIN}`;
-            console.log('LoginPage: Attempting login for:', fullEmail);
-            await login(fullEmail, password);
-            console.log('LoginPage: Login function call completed');
+            const formattedEmail = email.toLowerCase().trim();
+            const loginEmail = formattedEmail.includes('@') ? formattedEmail : `${formattedEmail}@gainwellindia.com`;
+            
+            await login(loginEmail, password);
         } catch (error) {
             console.error('LoginPage: Login error:', error);
-            Alert.alert('Login Failed', error.message);
+            Alert.alert('Login Failed', error.message || 'Please check your credentials and try again.');
         } finally {
             setLoading(false);
         }
@@ -56,76 +47,78 @@ const LoginPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-                <View style={styles.header}>
-                    <View style={styles.logoContainer}>
-                        <ShieldCheck color={COLORS.secondary} size={60} strokeWidth={1.5} />
+            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+                
+                <View style={styles.topIcon}>
+                    <View style={styles.halfMoon}>
+                        <ShieldCheck color={COLORS.primary} size={32} strokeWidth={2.5} />
                     </View>
-                    <Text style={styles.title}>Gainwell</Text>
-                    <Text style={styles.subtitle}>Movement Register</Text>
                 </View>
 
-                <GlassCard style={styles.card}>
-                    <Text style={styles.cardTitle}>Sign In</Text>
+                <View style={styles.header}>
+                    <Text style={styles.welcomeText}>Hey,{"\n"}Login Now.</Text>
+                    
+                    <View style={styles.inlineLinkRow}>
+                        <Text style={styles.inlineText}>If you are new / </Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('Register')} activeOpacity={0.6}>
+                            <Text style={styles.inlineLink}>Create New</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
 
-
-                    <View style={styles.inputContainer}>
-                        <Mail size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                <View style={styles.formSection}>
+                    <View style={[styles.inputContainer, styles.inputActive]}>
                         <TextInput
-                            style={styles.input}
+                            style={[styles.input, styles.inputTextActive]}
                             placeholder="Username"
-                            placeholderTextColor={COLORS.textSecondary}
+                            placeholderTextColor="#8C6F3B"
+                            value={email}
+                            onChangeText={setEmail}
                             autoCapitalize="none"
-                            value={username}
-                            onChangeText={handleUsernameChange}
+                            keyboardType="email-address"
+                            editable={!loading}
                         />
-                        <Text style={styles.domainSuffix}>{DOMAIN}</Text>
+                        <Text style={styles.suffixText}>@gainwellindia.com</Text>
+                        <View style={styles.badge}>
+                            <Zap size={14} color="#523B13" fill="#523B13" />
+                        </View>
                     </View>
 
-                    <View style={styles.inputContainer}>
-                        <Lock size={20} color={COLORS.textSecondary} style={styles.inputIcon} />
+                    <View style={[styles.inputContainer, styles.inputInactive]}>
                         <TextInput
                             style={styles.input}
                             placeholder="Password"
-                            placeholderTextColor={COLORS.textSecondary}
-                            secureTextEntry={!showPassword}
+                            placeholderTextColor="#A1A1AA"
                             value={password}
                             onChangeText={setPassword}
+                            secureTextEntry={!showPassword}
+                            editable={!loading}
                         />
-                        <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.rightIcon}>
-                            {showPassword ? <EyeOff size={20} color={COLORS.textSecondary} /> : <Eye size={20} color={COLORS.textSecondary} />}
+                        <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
+                            {showPassword ? <EyeOff size={20} color="#A1A1AA" /> : <Eye size={20} color="#A1A1AA" />}
                         </TouchableOpacity>
                     </View>
 
-                    <TouchableOpacity
-                        style={[styles.button, loading && styles.buttonDisabled]}
+                    <View style={[styles.inlineLinkRow, { marginBottom: SPACING.xl }]}>
+                        <Text style={styles.inlineText}>Forgot Passcode? / </Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} activeOpacity={0.6}>
+                            <Text style={styles.inlineLink}>Reset</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    <TouchableOpacity 
+                        style={[styles.button, loading && styles.buttonDisabled]} 
                         onPress={handleLogin}
                         disabled={loading}
+                        activeOpacity={0.8}
                     >
                         {loading ? (
                             <ActivityIndicator color={COLORS.white} />
                         ) : (
-                            <>
-                                <Text style={styles.buttonText}>Sign In</Text>
-                                <LogIn size={20} color={COLORS.white} />
-                            </>
+                            <Text style={styles.buttonText}>Login</Text>
                         )}
                     </TouchableOpacity>
-
-                    <TouchableOpacity
-                        style={{ alignItems: 'center', marginTop: SPACING.md }}
-                        onPress={() => navigation.navigate('ForgotPassword')}
-                    >
-                        <Text style={styles.linkText}>Forgot Password?</Text>
-                    </TouchableOpacity>
-
-                    <View style={styles.footerLinks}>
-                        <Text style={styles.footerText}>New here? </Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-                            <Text style={styles.linkText}>Create Account</Text>
-                        </TouchableOpacity>
-                    </View>
-                </GlassCard>
+                </View>
             </ScrollView>
         </KeyboardAvoidingView>
     );
@@ -134,144 +127,111 @@ const LoginPage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.primary,
+        backgroundColor: COLORS.white,
     },
     scrollContent: {
         flexGrow: 1,
-        padding: SPACING.lg,
+        paddingHorizontal: 32,
+        justifyContent: 'center', // Vertically centers the whole form!
+        paddingVertical: 60,
+    },
+    topIcon: {
+        marginBottom: 40,
+    },
+    halfMoon: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: '#F4F4F5',
         justifyContent: 'center',
+        alignItems: 'center',
     },
     header: {
+        marginBottom: 40,
+    },
+    welcomeText: {
+        fontSize: 34,
+        fontWeight: '900',
+        color: '#18181B', // Almost black for stark contrast
+        letterSpacing: -1,
+        lineHeight: 40,
+        marginBottom: 20,
+    },
+    inlineLinkRow: {
+        flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: SPACING.xxl,
     },
-    logoContainer: {
-        width: 100,
-        height: 100,
-        borderRadius: 50,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: SPACING.md,
-    },
-    title: {
-        fontSize: 32,
-        fontWeight: '800',
-        color: COLORS.white,
-        letterSpacing: 1,
-    },
-    subtitle: {
-        fontSize: 18,
-        color: COLORS.secondary,
+    inlineText: {
+        fontSize: 15,
+        color: '#A1A1AA', // Gray 400
         fontWeight: '500',
-        marginTop: 4,
     },
-    card: {
-        padding: 0,
+    inlineLink: {
+        fontSize: 15,
+        color: '#18181B',
+        fontWeight: '800',
     },
-    cardTitle: {
-        fontSize: 22,
-        fontWeight: '700',
-        color: COLORS.text,
-        marginBottom: SPACING.md,
-        textAlign: 'center',
-    },
-    modeSelector: {
-        flexDirection: 'row',
-        backgroundColor: COLORS.background,
-        borderRadius: SIZES.radius,
-        padding: 4,
-        marginBottom: SPACING.lg,
-        borderWidth: 1,
-        borderColor: COLORS.border,
-    },
-    modeButton: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 10,
-        borderRadius: SIZES.radius - 2,
-        gap: 6,
-    },
-    modeButtonActive: {
-        backgroundColor: COLORS.primary,
-        ...SHADOWS.light,
-    },
-    modeButtonText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: COLORS.textSecondary,
-    },
-    modeButtonTextActive: {
-        color: COLORS.white,
+    formSection: {
+        width: '100%',
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.background,
-        borderRadius: SIZES.radius,
-        marginBottom: SPACING.md,
-        paddingHorizontal: SPACING.md,
-        borderWidth: 1,
-        borderColor: COLORS.border,
+        borderRadius: 100, // Perfect Pill
+        marginBottom: 20,
+        paddingHorizontal: 24,
+        height: 64, // Large, luxurious height
     },
-    inputIcon: {
-        marginRight: SPACING.sm,
+    inputActive: {
+        backgroundColor: '#FDE68A', // Soft yellow
+    },
+    inputInactive: {
+        backgroundColor: '#F4F4F5', // Soft gray
     },
     input: {
         flex: 1,
-        height: 55,
+        height: 64,
         fontSize: 16,
-        color: COLORS.text,
+        color: '#18181B',
+        fontWeight: '600',
     },
-    rightIcon: {
-        padding: 10,
+    inputTextActive: {
+        color: '#523B13', // Deep brown/black for contrast on yellow
+    },
+    suffixText: {
+        fontSize: 15,
+        color: '#8C6F3B',
+        fontWeight: '600',
+        paddingHorizontal: 8,
+    },
+    badge: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: COLORS.white,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginLeft: 10,
+    },
+    eyeIcon: {
+        padding: 5,
     },
     button: {
-        backgroundColor: COLORS.primary,
-        height: 55,
-        borderRadius: SIZES.radius,
+        backgroundColor: '#9F1239', // The premium dark red from the mockup
+        height: 64,
+        borderRadius: 100, // Perfect Pill
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        gap: 10,
-        marginTop: SPACING.sm,
+        marginBottom: 30,
     },
     buttonDisabled: {
-        backgroundColor: COLORS.textSecondary,
+        opacity: 0.7,
     },
     buttonText: {
         color: COLORS.white,
         fontSize: 18,
         fontWeight: '700',
-    },
-    footerLinks: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        marginTop: SPACING.lg,
-    },
-    footerText: {
-        color: COLORS.textSecondary,
-        fontSize: 15,
-    },
-    footerTextBottom: {
-        textAlign: 'center',
-        color: 'rgba(255, 255, 255, 0.6)',
-        marginTop: SPACING.xxl,
-        fontSize: 12,
-    },
-    linkText: {
-        color: COLORS.primary,
-        fontWeight: '700',
-        fontSize: 15,
-    },
-    domainSuffix: {
-        color: COLORS.textSecondary,
-        fontSize: 14,
-        fontWeight: '600',
-        paddingRight: 12,
-        opacity: 0.7,
     },
 });
 

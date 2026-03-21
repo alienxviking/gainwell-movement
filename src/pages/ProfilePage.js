@@ -1,163 +1,115 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
     StyleSheet,
     View,
     Text,
     TouchableOpacity,
     SafeAreaView,
-    TextInput,
     ScrollView,
-    Alert,
-    ActivityIndicator
 } from 'react-native';
-import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
+import { COLORS, SPACING, SHADOWS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
+import { useMovements } from '../context/MovementContext';
 import {
+    ArrowLeft,
+    SunMoon,
     User,
-    Phone,
-    MapPin,
-    Mail,
-    LogOut,
-    ShieldCheck,
     ChevronRight,
-    Edit3,
-    Check,
-    X
+    Bell,
+    Shield,
+    HelpCircle,
+    LogOut
 } from 'lucide-react-native';
 
 const ProfilePage = ({ navigation }) => {
-    const { user, isAdmin, logout, updateProfile } = useAuth();
-    const [isEditing, setIsEditing] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [editData, setEditData] = useState({
-        name: user?.name || '',
-        number: user?.number || '',
-        postingLoc: user?.posting_loc || user?.postingLoc || ''
-    });
+    const { user, logout } = useAuth();
 
-    if (!user) {
-        return (
-            <View style={[styles.container, styles.loadingCenter]}>
-                <ActivityIndicator size="large" color={COLORS.primary} />
+    const MenuRow = ({ icon: Icon, title, iconBg, iconColor, onPress }) => (
+        <TouchableOpacity style={styles.menuRow} onPress={onPress} activeOpacity={0.7}>
+            <View style={styles.menuLeft}>
+                <View style={[styles.menuIconWrapper, { backgroundColor: iconBg }]}>
+                    <Icon size={20} color={iconColor} />
+                </View>
+                <Text style={styles.menuTitle}>{title}</Text>
             </View>
-        );
-    }
-
-    const handleLogout = () => {
-        Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Sign Out', onPress: logout, style: 'destructive' }
-        ]);
-    };
-
-    const handleSave = async () => {
-        if (!editData.name || !editData.number || !editData.postingLoc) {
-            Alert.alert('Error', 'Please fill in all fields');
-            return;
-        }
-
-        try {
-            setLoading(true);
-            await updateProfile(editData);
-            setIsEditing(false);
-            Alert.alert('Success', 'Profile updated successfully');
-        } catch (error) {
-            Alert.alert('Error', 'Failed to update profile');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const ProfileItem = ({ icon: Icon, label, value, field }) => (
-        <View style={styles.profileItem}>
-            <View style={styles.iconContainer}>
-                <Icon size={20} color={COLORS.primary} />
-            </View>
-            <View style={styles.itemContent}>
-                <Text style={styles.itemLabel}>{label}</Text>
-                {isEditing && field ? (
-                    <TextInput
-                        style={styles.input}
-                        value={editData[field]}
-                        onChangeText={(text) => setEditData({ ...editData, [field]: text })}
-                        placeholder={`Enter ${label}`}
-                    />
-                ) : (
-                    <Text style={styles.itemValue}>{value}</Text>
-                )}
-            </View>
-        </View>
+            <ChevronRight size={20} color={COLORS.textSecondary} />
+        </TouchableOpacity>
     );
 
     return (
         <SafeAreaView style={styles.container}>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-                <View style={styles.header}>
-                    <View style={styles.avatarContainer}>
-                        <User size={50} color={COLORS.white} />
-                    </View>
-                    <Text style={styles.userName}>{user.name}</Text>
-                    <View style={[styles.badge, isAdmin ? styles.adminBadge : styles.engineerBadge]}>
-                        <Text style={styles.badgeText}>{isAdmin ? 'Administrator' : 'Engineer'}</Text>
-                    </View>
+            <View style={styles.topBar}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn}>
+                    <ArrowLeft size={20} color="#18181B" strokeWidth={2.5} />
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Settings')}>
+                    <SunMoon size={20} color="#18181B" strokeWidth={2.5} />
+                </TouchableOpacity>
+            </View>
 
-                    {!isEditing ? (
-                        <TouchableOpacity
-                            style={styles.editFab}
-                            onPress={() => setIsEditing(true)}
-                        >
-                            <Edit3 size={20} color={COLORS.primary} />
-                        </TouchableOpacity>
-                    ) : (
-                        <View style={styles.editActions}>
-                            <TouchableOpacity
-                                style={[styles.actionBtn, styles.cancelBtn]}
-                                onPress={() => {
-                                    setIsEditing(false);
-                                    setEditData({
-                                        name: user.name,
-                                        number: user.number,
-                                        postingLoc: user.posting_loc || user.postingLoc
-                                    });
-                                }}
-                            >
-                                <X size={20} color={COLORS.error} />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.actionBtn, styles.saveBtn]}
-                                onPress={handleSave}
-                                disabled={loading}
-                            >
-                                {loading ? (
-                                    <ActivityIndicator size="small" color={COLORS.success} />
-                                ) : (
-                                    <Check size={20} color={COLORS.success} />
-                                )}
-                            </TouchableOpacity>
+            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+                
+                {/* Avatar Section */}
+                <View style={styles.avatarSection}>
+                    <View style={styles.avatarGlow}>
+                        <View style={styles.avatarCircle}>
+                            <User size={48} color={COLORS.primary} strokeWidth={2} />
                         </View>
-                    )}
+                    </View>
+                    <Text style={styles.userName}>{user?.name || 'User Name'}</Text>
+                    <Text style={styles.userEmail}>{user?.email || 'user@gainwellindia.com'}</Text>
                 </View>
 
-                <View style={styles.content}>
-                    <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Employee Information</Text>
-                        <ProfileItem icon={User} label="Full Name" value={user.name} field="name" />
-                        <ProfileItem icon={Mail} label="Gainwell Email" value={user.email} />
-                        <ProfileItem icon={Phone} label="Contact Number" value={user.number} field="number" />
-                        <ProfileItem icon={MapPin} label="Posting Location" value={user.posting_loc || user.postingLoc} field="postingLoc" />
-                    </View>
-
-                    <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-                        <LogOut size={20} color={COLORS.error} />
-                        <Text style={styles.logoutText}>Sign Out</Text>
-                        <ChevronRight size={20} color={COLORS.error} />
-                    </TouchableOpacity>
-
-                    <View style={styles.versionContainer}>
-                        <Text style={styles.versionText}>App Version 1.1.0</Text>
-                        <Text style={styles.versionText}>© 2026 Gainwell Commosales</Text>
-                    </View>
+                {/* Settings Menu Card */}
+                <View style={styles.menuCard}>
+                    <MenuRow 
+                        icon={User}
+                        title="Account"
+                        iconBg="#EDE9FE" // Light purple
+                        iconColor="#8B5CF6"
+                        onPress={() => navigation.navigate('AccountSettings')}
+                    />
+                    <View style={styles.divider} />
+                    <MenuRow 
+                        icon={Shield}
+                        title="Request Admin"
+                        iconBg="#FEF3C7" // Light yellow
+                        iconColor="#F59E0B"
+                        onPress={() => {}}
+                    />
+                    <View style={styles.divider} />
+                    <MenuRow 
+                        icon={Bell}
+                        title="Notifications"
+                        iconBg="#E0F2FE" // Light blue
+                        iconColor="#0EA5E9"
+                        onPress={() => navigation.navigate('NotificationSettings')}
+                    />
+                    <View style={styles.divider} />
+                    <MenuRow 
+                        icon={HelpCircle}
+                        title="Help & Support"
+                        iconBg="#DCFCE7" // Light green
+                        iconColor="#22C55E"
+                        onPress={() => {}}
+                    />
+                    <View style={styles.divider} />
+                    <MenuRow 
+                        icon={LogOut}
+                        title="Sign Out"
+                        iconBg="#FEE2E2" // Light red
+                        iconColor="#EF4444"
+                        onPress={() => {
+                            import('react-native').then(rn => {
+                                rn.Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+                                    { text: 'Cancel', style: 'cancel' },
+                                    { text: 'Sign Out', onPress: logout, style: 'destructive' }
+                                ])
+                            });
+                        }}
+                    />
                 </View>
+
             </ScrollView>
         </SafeAreaView>
     );
@@ -166,163 +118,108 @@ const ProfilePage = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.background,
+        backgroundColor: '#FAFAFA', // Exact soft off-white from the image
+    },
+    topBar: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: SPACING.lg,
+        paddingTop: 40,
+        paddingBottom: SPACING.md,
+    },
+    iconBtn: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: COLORS.white,
+        justifyContent: 'center',
+        alignItems: 'center',
+        ...SHADOWS.light,
+        elevation: 2,
     },
     scrollContent: {
-        flexGrow: 1,
+        paddingHorizontal: SPACING.xl,
+        paddingBottom: 60,
     },
-    header: {
-        backgroundColor: COLORS.primary,
-        padding: SPACING.xxl,
+    avatarSection: {
         alignItems: 'center',
-        borderBottomLeftRadius: 30,
-        borderBottomRightRadius: 30,
-        position: 'relative',
+        marginTop: 20,
+        marginBottom: 40,
     },
-    editFab: {
-        position: 'absolute',
-        top: 20,
-        right: 20,
-        backgroundColor: COLORS.white,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
+    avatarGlow: {
+        width: 140,
+        height: 140,
+        borderRadius: 70,
+        backgroundColor: '#F3F4F6', // Outer faint glow
         justifyContent: 'center',
         alignItems: 'center',
-        ...SHADOWS.medium,
+        marginBottom: 20,
     },
-    editActions: {
-        position: 'absolute',
-        top: 20,
-        right: 20,
-        flexDirection: 'row',
-        gap: 10,
-    },
-    actionBtn: {
-        backgroundColor: COLORS.white,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-        ...SHADOWS.medium,
-    },
-    avatarContainer: {
+    avatarCircle: {
         width: 100,
         height: 100,
         borderRadius: 50,
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
+        backgroundColor: COLORS.white,
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: SPACING.md,
+        ...SHADOWS.medium,
+        elevation: 5,
     },
     userName: {
-        fontSize: 24,
-        fontWeight: '800',
-        color: COLORS.white,
+        fontSize: 28,
+        fontWeight: '900',
+        color: '#18181B',
+        letterSpacing: -0.5,
+        marginBottom: 6,
     },
-    badge: {
-        paddingHorizontal: 15,
-        paddingVertical: 5,
-        borderRadius: 15,
-        marginTop: 10,
+    userEmail: {
+        fontSize: 15,
+        color: '#A1A1AA',
+        fontWeight: '500',
     },
-    adminBadge: {
-        backgroundColor: COLORS.secondary,
-    },
-    engineerBadge: {
-        backgroundColor: '#3B82F6',
-    },
-    badgeText: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: COLORS.primary,
-    },
-    content: {
-        flex: 1,
-        padding: SPACING.lg,
-        marginTop: -20,
-    },
-    section: {
+    menuCard: {
         backgroundColor: COLORS.white,
-        borderRadius: SIZES.radius,
-        padding: SPACING.md,
-        ...SHADOWS.light,
-        marginBottom: SPACING.lg,
-    },
-    sectionTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: COLORS.text,
-        marginBottom: SPACING.md,
-        paddingLeft: 5,
-    },
-    profileItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        borderRadius: 32,
         paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        paddingHorizontal: SPACING.md,
+        ...SHADOWS.light,
+        elevation: 3,
     },
-    iconContainer: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: '#E0F2FE',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 15,
-    },
-    itemContent: {
-        flex: 1,
-    },
-    itemLabel: {
-        fontSize: 12,
-        color: COLORS.textSecondary,
-        fontWeight: '600',
-    },
-    itemValue: {
-        fontSize: 15,
-        color: COLORS.text,
-        fontWeight: '700',
-        marginTop: 2,
-    },
-    input: {
-        fontSize: 15,
-        color: COLORS.text,
-        fontWeight: '700',
-        paddingVertical: 4,
-        borderBottomWidth: 1,
-        borderBottomColor: COLORS.primary,
-    },
-    logoutButton: {
+    menuRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: COLORS.white,
-        padding: SPACING.md,
-        borderRadius: SIZES.radius,
-        ...SHADOWS.light,
+        justifyContent: 'space-between',
+        paddingVertical: 16,
+        paddingHorizontal: SPACING.sm,
     },
-    logoutText: {
-        flex: 1,
-        fontSize: 16,
-        fontWeight: '700',
-        color: COLORS.error,
-        marginLeft: 15,
-    },
-    versionContainer: {
-        marginTop: SPACING.xxl,
+    menuLeft: {
+        flexDirection: 'row',
         alignItems: 'center',
-        paddingBottom: SPACING.xxl,
     },
-    versionText: {
-        fontSize: 12,
-        color: COLORS.textSecondary,
-        marginTop: 4,
-    },
-    loadingCenter: {
+    menuIconWrapper: {
+        width: 44,
+        height: 44,
+        borderRadius: 16, // Soft squircle for icons inside
         justifyContent: 'center',
         alignItems: 'center',
+        marginRight: 16,
+    },
+    menuTitle: {
+        fontSize: 16,
+        color: '#18181B',
+        fontWeight: '700',
+        marginBottom: 2,
+    },
+    menuSubtitle: {
+        fontSize: 13,
+        color: '#A1A1AA',
+        fontWeight: '500',
+    },
+    divider: {
+        height: 1,
+        backgroundColor: '#F4F4F5',
+        marginLeft: 70, // skip the icon horizontally
     }
 });
 
