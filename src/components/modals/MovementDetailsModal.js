@@ -128,22 +128,20 @@ const styles = StyleSheet.create({
     },
     modalContent: {
         backgroundColor: COLORS.white,
-        borderRadius: SIZES.radiusLg,
+        borderRadius: 24,
         padding: SIZES.padding,
     },
     detailsHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: COLORS.border,
-        paddingBottom: 15,
+        marginBottom: 24,
     },
     modalTitle: {
-        fontSize: 20,
-        fontWeight: '800',
+        fontSize: 24,
+        fontWeight: '900',
         color: COLORS.text,
+        letterSpacing: -0.5,
     },
     detailsScroll: {
         marginTop: 5,
@@ -160,17 +158,17 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     detailLabel: {
-        fontSize: 13,
+        fontSize: 12,
         color: COLORS.textSecondary,
-        fontWeight: '600',
-        marginBottom: 6,
+        fontWeight: '700',
+        marginBottom: 8,
         textTransform: 'uppercase',
-        letterSpacing: 0.5,
+        letterSpacing: 0.8,
     },
     detailValue: {
         fontSize: 16,
         color: COLORS.text,
-        fontWeight: '500',
+        fontWeight: '600',
     },
     detailValueSub: {
         fontSize: 14,
@@ -196,6 +194,7 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: COLORS.text,
         lineHeight: 22,
+        fontWeight: '500',
     },
     emptyDetailText: {
         fontSize: 14,
@@ -214,6 +213,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         color: COLORS.text,
+        fontWeight: '500',
     },
     actionTextCompleted: {
         textDecorationLine: 'line-through',
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     remarkSection: {
         backgroundColor: '#F1F5F9',
         padding: 15,
-        borderRadius: SIZES.radiusSm,
+        borderRadius: 12,
         borderLeftWidth: 4,
         borderLeftColor: COLORS.primary,
     },
@@ -239,14 +239,15 @@ const styles = StyleSheet.create({
         paddingTop: 15,
         borderTopWidth: 1,
         borderTopColor: COLORS.border,
+        alignItems: 'center',
     },
     addRemarkBtnLarge: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: COLORS.primary,
-        padding: 12,
-        borderRadius: SIZES.radiusSm,
+        padding: 14,
+        borderRadius: 100,
         gap: 8,
     },
     addRemarkBtnText: {
@@ -259,9 +260,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: '#FEE2E2',
-        padding: 12,
-        borderRadius: SIZES.radiusSm,
         width: 50,
+        height: 50,
+        borderRadius: 25,
     },
 });
 

@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import { Alert } from 'react-native';
+import CustomAlert from '../components/CustomAlert';
 
 /**
  * Exports movement data to an Excel file and triggers the native sharing dialog.
@@ -65,11 +65,11 @@ export const exportToExcel = async (data, profilesMap = {}) => {
                 UTI: 'com.microsoft.excel.xlsx',
             });
         } else {
-            Alert.alert('Error', 'Sharing is not available on this device');
+            CustomAlert.alert('Error', 'Sharing is not available on this device');
         }
     } catch (error) {
         console.error('Export Error:', error);
-        Alert.alert('Export Failed', 'An error occurred while generating the Excel file.');
+        CustomAlert.alert('Export Failed', 'An error occurred while generating the Excel file.');
     }
 };
 

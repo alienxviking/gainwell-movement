@@ -16,8 +16,10 @@ import AccountSettingsPage from './src/pages/AccountSettingsPage';
 import NotificationSettingsPage from './src/pages/NotificationSettingsPage';
 import CompleteProfilePage from './src/pages/CompleteProfilePage';
 import MovementFormPage from './src/pages/MovementFormPage';
+import AdminDashboardPage from './src/pages/AdminDashboardPage';
 import { COLORS } from './src/constants/theme';
 import { StatusBar } from 'expo-status-bar';
+import { CustomAlert } from './src/components/CustomAlert';
 
 const Stack = createStackNavigator();
 
@@ -81,6 +83,14 @@ const Navigation = () => {
             options={{ headerShown: false }}
           />
         </>
+      ) : user.email === 'admin@gainwellindia.com' ? (
+        <>
+          <Stack.Screen
+            name="AdminDashboard"
+            component={AdminDashboardPage}
+            options={{ headerShown: false }}
+          />
+        </>
       ) : (
         <>
           <Stack.Screen
@@ -122,6 +132,7 @@ export default function App() {
           <StatusBar style="light" />
           <NavigationContainer>
             <Navigation />
+            <CustomAlert />
           </NavigationContainer>
         </SafeAreaProvider>
       </MovementProvider>

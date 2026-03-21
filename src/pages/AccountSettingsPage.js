@@ -1,4 +1,6 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     StyleSheet,
     View,
@@ -22,6 +24,7 @@ import {
 } from 'lucide-react-native';
 
 const AccountSettingsPage = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     const { user, updateProfile } = useAuth();
     
     const [name, setName] = useState(user?.name || '');
@@ -31,16 +34,16 @@ const AccountSettingsPage = ({ navigation }) => {
 
     const handleSave = async () => {
         if (!name || !number || !postingLoc) {
-            Alert.alert('Error', 'Please fill all fields');
+            CustomAlert.alert('Error', 'Please fill all fields');
             return;
         }
 
         try {
             setLoading(true);
             await updateProfile({ name, number, postingLoc });
-            Alert.alert('Success', 'Account details updated!');
+            CustomAlert.alert('Success', 'Account details updated!');
         } catch (error) {
-            Alert.alert('Error', 'Failed to update account.');
+            CustomAlert.alert('Error', 'Failed to update account.');
         } finally {
             setLoading(false);
         }
@@ -48,7 +51,7 @@ const AccountSettingsPage = ({ navigation }) => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.topBar}>
+            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40) }]}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtnWrapper}>
                     <ArrowLeft size={20} color={COLORS.primary} strokeWidth={2.5} />
                 </TouchableOpacity>
@@ -112,7 +115,7 @@ const AccountSettingsPage = ({ navigation }) => {
 
                 <Text style={styles.sectionHeader}>Security</Text>
                 <View style={[styles.formCard, { paddingVertical: SPACING.md }]}>
-                    <TouchableOpacity style={styles.pwdButton} onPress={() => Alert.alert('Notice', 'Password change functionality coming soon.')}>
+                    <TouchableOpacity style={styles.pwdButton} onPress={() => CustomAlert.alert('Notice', 'Password change functionality coming soon.')}>
                         <View style={styles.pwdLeft}>
                             <View style={styles.lockBg}>
                                 <Lock size={18} color="#EF4444" />

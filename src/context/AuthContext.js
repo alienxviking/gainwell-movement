@@ -186,6 +186,81 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    const requestAdminStatus = async () => {
+        try {
+            // 1. Check if a pending request already exists
+            const { data: existing, error: checkError } = await supabase
+                .from('admin_requests')
+                .select('*')
+                .eq('user_id', user.id)
+                .eq('status', 'pending')
+                .maybeSingle();
+
+            if (existing) {
+                return { success: true, alreadyExists: true };
+            }
+
+            // 2. Submit new request
+            const { error: submitError } = await supabase
+                .from('admin_requests')
+                .insert({
+                    user_id: user.id,
+                    user_name: user.name,
+                    user_email: user.email,
+                    status: 'pending'
+                });
+
+            if (submitError) throw submitError;
+            return { success: true };
+        } catch (error) {
+            console.error('Request Admin Error:', error.message);
+            throw error;
+        }
+    };
+
+    const fetchAdminRequests = async () => {
+        try {
+            const { data, error } = await supabase
+                .from('admin_requests')
+                .select('*')
+                .eq('status', 'pending')
+                .order('created_at', { ascending: false });
+
+            if (error) throw error;
+            return data;
+        } catch (error) {
+            console.error('Fetch Admin Requests Error:', error.message);
+            throw error;
+        }
+    };
+
+    const updateAdminRequestStatus = async (requestId, targetUserId, status) => {
+        try {
+            // 1. Update the request status
+            const { error: requestError } = await supabase
+                .from('admin_requests')
+                .update({ status })
+                .eq('id', requestId);
+
+            if (requestError) throw requestError;
+
+            // 2. If approved, update the profile is_admin flag
+            if (status === 'approved') {
+                const { error: profileError } = await supabase
+                    .from('profiles')
+                    .update({ is_admin: true })
+                    .eq('id', targetUserId);
+
+                if (profileError) throw profileError;
+            }
+
+            return { success: true };
+        } catch (error) {
+            console.error('Update Admin Request Error:', error.message);
+            throw error;
+        }
+    };
+
     return (
         <AuthContext.Provider value={{
             user,
@@ -195,7 +270,10 @@ export const AuthProvider = ({ children }) => {
             logout,
             register,
             updateProfile,
-            resetPassword
+            resetPassword,
+            requestAdminStatus,
+            fetchAdminRequests,
+            updateAdminRequestStatus
         }}>
             {children}
         </AuthContext.Provider>

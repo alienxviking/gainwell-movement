@@ -7,25 +7,27 @@ const MovementCard = ({ item, isAdmin, onOpenDetails, onOpenRemark }) => {
     return (
         <View style={styles.recordCard}>
             <View style={styles.cardHeader}>
-                <View>
-                    <View style={styles.headerRow}>
-                        <Text style={styles.recordDate}>{item.visit_date}</Text>
-                        <View style={styles.badge}>
-                            <Text style={styles.badgeText}>
-                                {(item.action_plans || []).filter(a => a.completed).length}/{(item.action_plans || []).length} Done
-                            </Text>
+                <View style={styles.headerRow}>
+                    <Text style={styles.recordDate}>{item.visit_date}</Text>
+                    
+                    <View style={styles.badge}>
+                        <Text style={styles.badgeText}>
+                            {(item.action_plans || []).filter(a => a.completed).length}/{(item.action_plans || []).length} Done
+                        </Text>
+                    </View>
+                    
+                    <View style={[styles.statusBadge, item.status === 'Completed' ? styles.statusCompleted : styles.statusPending]}>
+                        <Text style={styles.statusText}>{item.status}</Text>
+                    </View>
+                    
+                    {item.pssr_required && (
+                        <View style={styles.pssrBadge}>
+                            <Text style={styles.pssrBadgeText}>PSSR</Text>
                         </View>
-                    </View>
-                    <Text style={styles.customerName}>{item.customer_name}</Text>
+                    )}
                 </View>
-                <View style={[styles.statusBadge, item.status === 'Completed' ? styles.statusCompleted : styles.statusPending]}>
-                    <Text style={styles.statusText}>{item.status}</Text>
-                </View>
-                {item.pssr_required && (
-                    <View style={styles.pssrBadge}>
-                        <Text style={styles.pssrBadgeText}>PSSR</Text>
-                    </View>
-                )}
+                
+                <Text style={styles.customerName}>{item.customer_name}</Text>
             </View>
 
             <View style={styles.cardContent}>
@@ -87,22 +89,21 @@ const styles = StyleSheet.create({
         ...SHADOWS.light,
     },
     cardHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
         marginBottom: SPACING.md,
+        alignItems: 'flex-start',
     },
     headerRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 6,
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 10,
     },
     badge: {
         backgroundColor: '#F4F4F5',
-        paddingHorizontal: 12,
+        paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 100, // Pill shape
-        marginLeft: 10,
     },
     badgeText: {
         fontSize: 12,
@@ -121,8 +122,8 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     statusBadge: {
-        paddingHorizontal: 14,
-        paddingVertical: 6,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
         borderRadius: 100, // Pill
     },
     statusCompleted: {
@@ -137,11 +138,8 @@ const styles = StyleSheet.create({
         color: '#18181B', // Dark ink
     },
     pssrBadge: {
-        position: 'absolute',
-        top: 38,
-        right: 0,
         backgroundColor: '#FEE2E2', // Soft Red
-        paddingHorizontal: 12,
+        paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 100, // Pill
     },

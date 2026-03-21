@@ -1,4 +1,6 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     StyleSheet,
     View,
@@ -17,6 +19,7 @@ import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { ShieldCheck, Zap, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
 
 const RegisterPage = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -26,7 +29,7 @@ const RegisterPage = ({ navigation }) => {
 
     const handleRegister = async () => {
         if (!name || !email || !password) {
-            Alert.alert('Error', 'Please fill all fields');
+            CustomAlert.alert('Error', 'Please fill all fields');
             return;
         }
 
@@ -36,14 +39,14 @@ const RegisterPage = ({ navigation }) => {
             const registerEmail = formattedEmail.includes('@') ? formattedEmail : `${formattedEmail}@gainwellindia.com`;
 
             await register(registerEmail, password, name);
-            Alert.alert(
+            CustomAlert.alert(
                 'Registration Successful',
                 'Your account has been created successfully.',
                 [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
             );
         } catch (error) {
             console.error('RegisterPage: Register error:', error);
-            Alert.alert('Registration Failed', error.message || 'An error occurred during registration.');
+            CustomAlert.alert('Registration Failed', error.message || 'An error occurred during registration.');
         } finally {
             setLoading(false);
         }
@@ -54,7 +57,7 @@ const RegisterPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { top: Math.max(insets.top + SPACING.lg, 60), left: SPACING.lg }]} activeOpacity={0.7}>
                 <ArrowLeft color="#18181B" size={24} />
             </TouchableOpacity>
 

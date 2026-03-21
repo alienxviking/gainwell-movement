@@ -1,3 +1,4 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState } from 'react';
 import {
     StyleSheet,
@@ -112,7 +113,7 @@ const MovementFormPage = ({ navigation }) => {
 
     const handleSave = async () => {
         if (!formData.customerName || !formData.personMetName) {
-            Alert.alert('Missing Info', 'Please provide Customer Name and Person Met.');
+            CustomAlert.alert('Missing Info', 'Please provide Customer Name and Person Met.');
             return;
         }
 
@@ -130,11 +131,11 @@ const MovementFormPage = ({ navigation }) => {
             };
 
             await addMovement(newEntry, user.id, user.name);
-            Alert.alert('Success', 'Movement record saved successfully!', [
+            CustomAlert.alert('Success', 'Movement record saved successfully!', [
                 { text: 'OK', onPress: () => navigation.goBack() }
             ]);
         } catch (error) {
-            Alert.alert('Error', 'Failed to save movement record.');
+            CustomAlert.alert('Error', 'Failed to save movement record.');
         }
     };
 

@@ -1,4 +1,6 @@
+import CustomAlert from '../components/CustomAlert';
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     StyleSheet,
     View,
@@ -22,7 +24,8 @@ import {
 } from 'lucide-react-native';
 
 const ProfilePage = ({ navigation }) => {
-    const { user, logout } = useAuth();
+    const insets = useSafeAreaInsets();
+    const { user, isAdmin, logout, requestAdminStatus } = useAuth();
 
     const MenuRow = ({ icon: Icon, title, iconBg, iconColor, onPress }) => (
         <TouchableOpacity style={styles.menuRow} onPress={onPress} activeOpacity={0.7}>
@@ -38,7 +41,7 @@ const ProfilePage = ({ navigation }) => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.topBar}>
+            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40), paddingHorizontal: SPACING.lg }]}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn}>
                     <ArrowLeft size={20} color="#18181B" strokeWidth={2.5} />
                 </TouchableOpacity>
@@ -48,7 +51,7 @@ const ProfilePage = ({ navigation }) => {
             </View>
 
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                
+
                 {/* Avatar Section */}
                 <View style={styles.avatarSection}>
                     <View style={styles.avatarGlow}>
@@ -62,7 +65,7 @@ const ProfilePage = ({ navigation }) => {
 
                 {/* Settings Menu Card */}
                 <View style={styles.menuCard}>
-                    <MenuRow 
+                    <MenuRow
                         icon={User}
                         title="Account"
                         iconBg="#EDE9FE" // Light purple
@@ -70,15 +73,30 @@ const ProfilePage = ({ navigation }) => {
                         onPress={() => navigation.navigate('AccountSettings')}
                     />
                     <View style={styles.divider} />
-                    <MenuRow 
+                    <MenuRow
                         icon={Shield}
                         title="Request Admin"
                         iconBg="#FEF3C7" // Light yellow
                         iconColor="#F59E0B"
-                        onPress={() => {}}
+                        onPress={async () => {
+                            if (isAdmin) {
+                                CustomAlert.alert('Admin', 'You are already an admin!');
+                                return;
+                            }
+                            try {
+                                const result = await requestAdminStatus();
+                                if (result.alreadyExists) {
+                                    CustomAlert.alert('Admin Request', 'Your request is already pending approval.');
+                                } else {
+                                    CustomAlert.alert('Admin Request', 'Request sent successfully!');
+                                }
+                            } catch (error) {
+                                CustomAlert.alert('Error', 'Failed to send request. Please try again.');
+                            }
+                        }}
                     />
                     <View style={styles.divider} />
-                    <MenuRow 
+                    <MenuRow
                         icon={Bell}
                         title="Notifications"
                         iconBg="#E0F2FE" // Light blue
@@ -86,26 +104,24 @@ const ProfilePage = ({ navigation }) => {
                         onPress={() => navigation.navigate('NotificationSettings')}
                     />
                     <View style={styles.divider} />
-                    <MenuRow 
+                    <MenuRow
                         icon={HelpCircle}
                         title="Help & Support"
                         iconBg="#DCFCE7" // Light green
                         iconColor="#22C55E"
-                        onPress={() => {}}
+                        onPress={() => { }}
                     />
                     <View style={styles.divider} />
-                    <MenuRow 
+                    <MenuRow
                         icon={LogOut}
                         title="Sign Out"
                         iconBg="#FEE2E2" // Light red
                         iconColor="#EF4444"
                         onPress={() => {
-                            import('react-native').then(rn => {
-                                rn.Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-                                    { text: 'Cancel', style: 'cancel' },
-                                    { text: 'Sign Out', onPress: logout, style: 'destructive' }
-                                ])
-                            });
+                            CustomAlert.alert('Sign Out', 'Are you sure you want to sign out?', [
+                                { text: 'Cancel', style: 'cancel' },
+                                { text: 'Sign Out', onPress: logout, style: 'destructive' }
+                            ]);
                         }}
                     />
                 </View>

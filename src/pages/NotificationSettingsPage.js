@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     StyleSheet,
     View,
@@ -12,6 +13,7 @@ import { COLORS, SPACING, SHADOWS } from '../constants/theme';
 import { ArrowLeft, Bell, Volume2, Mail } from 'lucide-react-native';
 
 const NotificationSettingsPage = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     const [pushEnabled, setPushEnabled] = useState(true);
     const [soundsEnabled, setSoundsEnabled] = useState(true);
     const [emailEnabled, setEmailEnabled] = useState(false);
@@ -36,7 +38,7 @@ const NotificationSettingsPage = ({ navigation }) => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.topBar}>
+            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40) }]}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtnWrapper}>
                     <ArrowLeft size={20} color={COLORS.primary} strokeWidth={2.5} />
                 </TouchableOpacity>

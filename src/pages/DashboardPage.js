@@ -1,3 +1,4 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState, useMemo } from 'react';
 import {
     StyleSheet,
@@ -90,9 +91,9 @@ const DashboardPage = ({ navigation }) => {
             await updateMovement(updated);
             setSelectedMovement(updated); // Keep local state in sync
             setRemarkModalVisible(false);
-            Alert.alert('Success', 'Remark updated.');
+            CustomAlert.alert('Success', 'Remark updated.');
         } catch (error) {
-            Alert.alert('Error', 'Failed to update remark');
+            CustomAlert.alert('Error', 'Failed to update remark');
         }
     };
 
@@ -117,12 +118,12 @@ const DashboardPage = ({ navigation }) => {
             await updateMovement(updatedMovement);
             setSelectedMovement(updatedMovement);
         } catch (error) {
-            Alert.alert('Error', 'Failed to update progress');
+            CustomAlert.alert('Error', 'Failed to update progress');
         }
     };
 
     const handleDeleteMovement = async () => {
-        Alert.alert(
+        CustomAlert.alert(
             'Delete Record',
             'Are you sure you want to permanently delete this movement record?',
             [
@@ -134,9 +135,9 @@ const DashboardPage = ({ navigation }) => {
                         try {
                             await deleteMovement(selectedMovement.id);
                             setDetailsModalVisible(false);
-                            Alert.alert('Deleted', 'Record has been removed.');
+                            CustomAlert.alert('Deleted', 'Record has been removed.');
                         } catch (error) {
-                            Alert.alert('Error', 'Failed to delete record');
+                            CustomAlert.alert('Error', 'Failed to delete record');
                         }
                     }
                 }

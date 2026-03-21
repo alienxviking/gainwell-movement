@@ -1,4 +1,6 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     StyleSheet,
     View,
@@ -17,13 +19,14 @@ import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { Zap, ArrowLeft } from 'lucide-react-native';
 
 const ForgotPasswordPage = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const { resetPassword } = useAuth();
 
     const handleReset = async () => {
         if (!email) {
-            Alert.alert('Error', 'Please enter your username');
+            CustomAlert.alert('Error', 'Please enter your username');
             return;
         }
 
@@ -33,14 +36,14 @@ const ForgotPasswordPage = ({ navigation }) => {
             const resetEmail = formattedEmail.includes('@') ? formattedEmail : `${formattedEmail}@gainwellindia.com`;
             
             await resetPassword(resetEmail);
-            Alert.alert(
+            CustomAlert.alert(
                 'Check Your Email',
                 'A password reset link has been sent to your email address.',
                 [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
             );
         } catch (error) {
             console.error('ForgotPasswordPage: error:', error);
-            Alert.alert('Reset Failed', error.message || 'Failed to send reset email.');
+            CustomAlert.alert('Reset Failed', error.message || 'Failed to send reset email.');
         } finally {
             setLoading(false);
         }
@@ -51,7 +54,7 @@ const ForgotPasswordPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { top: Math.max(insets.top + SPACING.lg, 60), left: SPACING.lg }]} activeOpacity={0.7}>
                 <ArrowLeft color="#18181B" size={24} />
             </TouchableOpacity>
 

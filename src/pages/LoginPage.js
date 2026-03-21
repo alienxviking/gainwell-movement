@@ -1,4 +1,6 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     StyleSheet,
     View,
@@ -17,6 +19,7 @@ import { COLORS, SPACING, SIZES, SHADOWS } from '../constants/theme';
 import { Zap, Eye, EyeOff, ArrowLeft } from 'lucide-react-native';
 
 const LoginPage = ({ navigation }) => {
+    const insets = useSafeAreaInsets();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -25,7 +28,7 @@ const LoginPage = ({ navigation }) => {
 
     const handleLogin = async () => {
         if (!email || !password) {
-            Alert.alert('Error', 'Please enter email and password');
+            CustomAlert.alert('Error', 'Please enter email and password');
             return;
         }
 
@@ -37,7 +40,7 @@ const LoginPage = ({ navigation }) => {
             await login(loginEmail, password);
         } catch (error) {
             console.error('LoginPage: Login error:', error);
-            Alert.alert('Login Failed', error.message || 'Please check your credentials and try again.');
+            CustomAlert.alert('Login Failed', error.message || 'Please check your credentials and try again.');
         } finally {
             setLoading(false);
         }
@@ -48,7 +51,7 @@ const LoginPage = ({ navigation }) => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.container}
         >
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backButton, { top: Math.max(insets.top + SPACING.lg, 60), left: SPACING.lg }]} activeOpacity={0.7}>
                 <ArrowLeft color="#18181B" size={24} />
             </TouchableOpacity>
             

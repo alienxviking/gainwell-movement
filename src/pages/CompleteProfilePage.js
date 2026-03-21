@@ -1,3 +1,4 @@
+import CustomAlert from '../components/CustomAlert';
 import React, { useState } from 'react';
 import {
     StyleSheet,
@@ -24,7 +25,7 @@ const CompleteProfilePage = ({ navigation }) => {
 
     const handleComplete = async () => {
         if (!number || !postingLoc) {
-            Alert.alert('Error', 'Please fill all fields');
+            CustomAlert.alert('Error', 'Please fill all fields');
             return;
         }
 
@@ -34,7 +35,7 @@ const CompleteProfilePage = ({ navigation }) => {
             // Profile is complete! Global state updates and App.js stack will redirect automatically
         } catch (error) {
             console.error('CompleteProfilePage: error:', error);
-            Alert.alert('Error', error.message || 'Failed to complete profile.');
+            CustomAlert.alert('Error', error.message || 'Failed to complete profile.');
         } finally {
             setLoading(false);
         }
