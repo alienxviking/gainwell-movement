@@ -136,8 +136,12 @@ const MovementFormPage = ({ navigation }) => {
 
     return (
         <View style={styles.container}>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-                <View style={styles.card}>
+            <KeyboardAvoidingView 
+                style={{ flex: 1 }} 
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            >
+                <ScrollView contentContainerStyle={styles.scrollContent}>
+                    <View style={styles.card}>
                     <Text style={styles.sectionTitle}>Visit Details</Text>
 
                     <View style={styles.inputGroup}>
@@ -303,6 +307,7 @@ const MovementFormPage = ({ navigation }) => {
 
                 <View style={{ height: 100 }} />
             </ScrollView>
+            </KeyboardAvoidingView>
         </View>
     );
 };

@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { MovementProvider } from './src/context/MovementContext';
 import LoginPage from './src/pages/LoginPage';
 import RegisterPage from './src/pages/RegisterPage';
+import ForgotPasswordPage from './src/pages/ForgotPasswordPage';
 import DashboardPage from './src/pages/DashboardPage';
 import ProfilePage from './src/pages/ProfilePage';
 import MovementFormPage from './src/pages/MovementFormPage';
@@ -50,6 +51,11 @@ const Navigation = () => {
           <Stack.Screen
             name="Register"
             component={RegisterPage}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="ForgotPassword"
+            component={ForgotPasswordPage}
             options={{ headerShown: false }}
           />
         </>

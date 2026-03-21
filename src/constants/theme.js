@@ -16,6 +16,9 @@ export const COLORS = {
   glassDark: 'rgba(0, 51, 102, 0.1)',
   gradientPrimary: ['#003366', '#004A99'],
   gradientSecondary: ['#FFCC00', '#FFD700'],
+  statusCompletedBg: '#DCFCE7',
+  statusPendingBg: '#FEF9C3',
+  statusText: '#14532D',
 };
 
 export const SPACING = {

@@ -112,6 +112,13 @@ const LoginPage = ({ navigation }) => {
                         )}
                     </TouchableOpacity>
 
+                    <TouchableOpacity
+                        style={{ alignItems: 'center', marginTop: SPACING.md }}
+                        onPress={() => navigation.navigate('ForgotPassword')}
+                    >
+                        <Text style={styles.linkText}>Forgot Password?</Text>
+                    </TouchableOpacity>
+
                     <View style={styles.footerLinks}>
                         <Text style={styles.footerText}>New here? </Text>
                         <TouchableOpacity onPress={() => navigation.navigate('Register')}>

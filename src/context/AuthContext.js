@@ -148,6 +148,15 @@ export const AuthProvider = ({ children }) => {
         setIsAdmin(false);
     };
 
+    const resetPassword = async (email) => {
+        console.log('Requesting password reset for:', email);
+        const { error } = await supabase.auth.resetPasswordForEmail(email);
+        if (error) {
+            console.error('Supabase Reset Password Error:', error.message);
+            throw error;
+        }
+    };
+
     const updateProfile = async (updates) => {
         try {
             console.log('Updating profile with:', updates);
@@ -185,7 +194,8 @@ export const AuthProvider = ({ children }) => {
             login,
             logout,
             register,
-            updateProfile
+            updateProfile,
+            resetPassword
         }}>
             {children}
         </AuthContext.Provider>
