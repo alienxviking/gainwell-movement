@@ -7,7 +7,7 @@ const ThemeContext = createContext({});
 
 export const ThemeProvider = ({ children }) => {
     const systemScheme = useColorScheme();
-    const [isDark, setIsDark] = useState(systemScheme === 'dark');
+    const [isDark, setIsDark] = useState(false); // Default to light theme for first-time use
 
     useEffect(() => {
         const loadTheme = async () => {

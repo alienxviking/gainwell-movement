@@ -52,10 +52,7 @@ const AccountSettingsPage = ({ navigation }) => {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-            <View style={[styles.topBar, { 
-                paddingTop: Math.max(insets.top + 10, 40),
-                backgroundColor: colors.background 
-            }]}>
+            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40) }]}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtnWrapper, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <ArrowLeft size={20} color={colors.primary} strokeWidth={2.5} />
                 </TouchableOpacity>
@@ -63,11 +60,11 @@ const AccountSettingsPage = ({ navigation }) => {
                 <View style={{ width: 44 }} />
             </View>
 
-            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing.lg }]} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <Text style={[styles.sectionHeader, { color: colors.textSecondary, marginTop: spacing.xl }]}>Personal Information</Text>
-                <View style={[styles.formCard, { backgroundColor: colors.surface, borderRadius: sizes.radius, ...shadows.light }]}>
-                    <View style={[styles.inputGroup, { marginBottom: spacing.lg }]}>
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Personal Information</Text>
+                <View style={[styles.formCard, { backgroundColor: colors.surface, ...shadows.light }]}>
+                    <View style={styles.inputGroup}>
                         <Text style={[styles.label, { color: colors.textSecondary }]}>Full Name</Text>
                         <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
                             <User size={18} color={colors.textSecondary} />
@@ -81,7 +78,7 @@ const AccountSettingsPage = ({ navigation }) => {
                         </View>
                     </View>
 
-                    <View style={[styles.inputGroup, { marginBottom: spacing.lg }]}>
+                    <View style={styles.inputGroupWithMargin}>
                         <Text style={[styles.label, { color: colors.textSecondary }]}>Contact Number</Text>
                         <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
                             <Phone size={18} color={colors.textSecondary} />
@@ -96,7 +93,7 @@ const AccountSettingsPage = ({ navigation }) => {
                         </View>
                     </View>
 
-                    <View style={[styles.inputGroup, { marginBottom: 0 }]}>
+                    <View style={styles.inputGroupWithMargin}>
                         <Text style={[styles.label, { color: colors.textSecondary }]}>Posting Location</Text>
                         <View style={[styles.inputWrapper, { backgroundColor: colors.inputBackground }]}>
                             <MapPin size={18} color={colors.textSecondary} />
@@ -111,7 +108,11 @@ const AccountSettingsPage = ({ navigation }) => {
                     </View>
                 </View>
 
-                <TouchableOpacity style={[styles.saveButton, { backgroundColor: colors.primary, ...shadows.medium }]} onPress={handleSave} disabled={loading}>
+                <TouchableOpacity 
+                    style={[styles.saveButton, { backgroundColor: colors.primary, ...shadows.medium }]} 
+                    onPress={handleSave} 
+                    disabled={loading}
+                >
                     {loading ? <ActivityIndicator color="#fff" /> : (
                         <>
                             <Save size={20} color={colors.white} />
@@ -121,7 +122,7 @@ const AccountSettingsPage = ({ navigation }) => {
                 </TouchableOpacity>
 
                 <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Security</Text>
-                <View style={[styles.formCard, { backgroundColor: colors.surface, paddingVertical: spacing.md, ...shadows.light }]}>
+                <View style={[styles.formCard, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <TouchableOpacity style={styles.pwdButton} onPress={() => CustomAlert.alert('Notice', 'Password change functionality coming soon.')}>
                         <View style={styles.pwdLeft}>
                             <View style={[styles.lockBg, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.1)' : '#FEE2E2' }]}>
@@ -160,18 +161,26 @@ const styles = StyleSheet.create({
         letterSpacing: -0.5,
     },
     scrollContent: {
+        paddingHorizontal: 20,
         paddingBottom: 60,
     },
     sectionHeader: {
         fontSize: 16,
         fontWeight: '800',
         marginLeft: 4,
+        marginTop: 32,
+        marginBottom: 8,
     },
     formCard: {
         borderRadius: 24,
+        padding: 24,
+        marginTop: 12,
         elevation: 2,
     },
     inputGroup: {
+    },
+    inputGroupWithMargin: {
+        marginTop: 24,
     },
     label: {
         fontSize: 14,
@@ -199,6 +208,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 10,
+        marginVertical: 32,
     },
     saveButtonText: {
         fontSize: 18,

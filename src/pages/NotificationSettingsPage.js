@@ -39,10 +39,7 @@ const NotificationSettingsPage = ({ navigation }) => {
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-            <View style={[styles.topBar, { 
-                paddingTop: Math.max(insets.top + 10, 40),
-                backgroundColor: colors.background
-            }]}>
+            <View style={[styles.topBar, { paddingTop: Math.max(insets.top + 10, 40) }]}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtnWrapper, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <ArrowLeft size={20} color={colors.primary} strokeWidth={2.5} />
                 </TouchableOpacity>
@@ -50,9 +47,9 @@ const NotificationSettingsPage = ({ navigation }) => {
                 <View style={{ width: 44 }} />
             </View>
 
-            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingHorizontal: spacing.lg }]} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 
-                <Text style={[styles.sectionHeader, { color: colors.textSecondary, marginTop: spacing.xl, marginBottom: spacing.sm }]}>Alert Preferences</Text>
+                <Text style={[styles.sectionHeader, { color: colors.textSecondary }]}>Alert Preferences</Text>
                 <View style={[styles.cardGroup, { backgroundColor: colors.surface, ...shadows.light }]}>
                     <SettingRow 
                         icon={Bell} label="Push Notifications" value={pushEnabled} onToggle={setPushEnabled}
@@ -98,35 +95,39 @@ const styles = StyleSheet.create({
         letterSpacing: -0.5,
     },
     scrollContent: {
+        paddingHorizontal: 20,
         paddingBottom: 60,
     },
     sectionHeader: {
         fontSize: 16,
         fontWeight: '800',
         marginLeft: 4,
+        marginTop: 32,
+        marginBottom: 12,
     },
     cardGroup: {
         borderRadius: 24,
-        paddingVertical: 8,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
         elevation: 2,
     },
     settingRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 12,
+        paddingVertical: 16,
     },
     leftGroup: {
         flexDirection: 'row',
         alignItems: 'center',
     },
     iconWrapper: {
-        width: 38,
-        height: 38,
+        width: 40,
+        height: 40,
         borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 14,
+        marginRight: 16,
     },
     rowLabel: {
         fontSize: 16,
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
     },
     divider: {
         height: 1,
-        marginLeft: 66,
+        marginLeft: 56,
     }
 });
 
